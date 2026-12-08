@@ -1,0 +1,1984 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dear Diary — Jurnal Peribadi</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    :root {
+      --bg-cream: #F9F6F0;
+      --glass-white: rgba(255, 255, 255, 0.74);
+      --glass-border: rgba(255, 255, 255, 0.92);
+      --text-main: #3A3530;
+      --text-muted: #8C8275;
+      --accent-sand: #D8CBB8;
+      --accent-dark: #5C5248;
+      --streak-active: #D97736;
+      --danger: #B85D5D;
+      --shadow-soft: 0 12px 40px rgba(92, 82, 72, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-cream);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 18px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .blob {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(85px);
+      z-index: -1;
+      opacity: 0.75;
+    }
+    .blob-1 { width: 420px; height: 420px; background: #EFE6D5; top: -100px; left: -100px; }
+    .blob-2 { width: 380px; height: 380px; background: #FFFFFF; bottom: -80px; right: -80px; }
+    .blob-3 { width: 300px; height: 300px; background: #E8DFCE; top: 45%; left: 50%; transform: translate(-50%, -50%); }
+
+    /* ================= OVERLAY KUNCI PIN 4-DIGIT ================= */
+    .pin-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(249, 246, 240, 0.82);
+      backdrop-filter: blur(26px);
+      -webkit-backdrop-filter: blur(26px);
+      z-index: 999;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .pin-card {
+      width: 100%;
+      max-width: 340px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--glass-border);
+      border-radius: 28px;
+      box-shadow: var(--shadow-soft);
+      padding: 32px 26px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .pin-dots {
+      display: flex;
+      gap: 14px;
+      margin: 6px 0;
+    }
+
+    .pin-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1.5px solid var(--accent-dark);
+      background: transparent;
+      transition: all 0.2s;
+    }
+
+    .pin-dot.filled {
+      background: var(--accent-dark);
+      transform: scale(1.1);
+    }
+
+    .pin-keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      width: 100%;
+      max-width: 240px;
+    }
+
+    .pin-key {
+      aspect-ratio: 1;
+      border-radius: 50%;
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.8);
+      font-family: inherit;
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+
+    .pin-key:hover { background: #FFFFFF; transform: scale(1.04); }
+    .pin-key:active { background: var(--accent-sand); }
+    .pin-key.empty { visibility: hidden; pointer-events: none; }
+
+    /* ================= AUTH SCREEN ================= */
+    .auth-container {
+      width: 100%;
+      max-width: 420px;
+      background: var(--glass-white);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--glass-border);
+      border-radius: 28px;
+      box-shadow: var(--shadow-soft);
+      padding: 40px 34px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .auth-header {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 48px;
+      height: 48px;
+      background: #FFFFFF;
+      border: 1px solid var(--accent-sand);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent-dark);
+    }
+
+    .auth-header h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.2rem;
+      font-weight: 600;
+    }
+
+    .auth-header p { font-size: 0.85rem; color: var(--text-muted); }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: rgba(255, 255, 255, 0.5);
+      padding: 4px;
+      border-radius: 14px;
+      border: 1px solid var(--glass-border);
+    }
+
+    .auth-tab {
+      padding: 9px;
+      border: none;
+      background: transparent;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .auth-tab.active {
+      background: #FFFFFF;
+      color: var(--text-main);
+      box-shadow: 0 2px 8px rgba(92, 82, 72, 0.06);
+    }
+
+    .auth-form { display: flex; flex-direction: column; gap: 16px; }
+    .input-group { display: flex; flex-direction: column; gap: 6px; }
+    .input-group label { font-size: 0.8rem; font-weight: 500; color: var(--text-muted); }
+
+    .input-wrapper { position: relative; display: flex; align-items: center; }
+    .input-wrapper i { position: absolute; left: 14px; width: 16px; height: 16px; color: var(--text-muted); }
+
+    .input-wrapper input {
+      width: 100%;
+      padding: 12px 14px 12px 40px;
+      border-radius: 14px;
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.75);
+      font-family: inherit;
+      font-size: 0.9rem;
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .btn-primary {
+      background: var(--accent-dark);
+      color: #FFFFFF;
+      border: none;
+      padding: 13px;
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .auth-message { font-size: 0.8rem; text-align: center; min-height: 18px; color: var(--danger); }
+
+    /* ================= DIARY APP ================= */
+    .diary-container {
+      display: none;
+      width: 100%;
+      max-width: 1180px;
+      height: 89vh;
+      min-height: 650px;
+      background: var(--glass-white);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--glass-border);
+      border-radius: 28px;
+      box-shadow: var(--shadow-soft);
+      grid-template-columns: 340px 1fr;
+      overflow: hidden;
+    }
+
+    .sidebar {
+      background: rgba(255, 255, 255, 0.45);
+      border-right: 1px solid var(--glass-border);
+      padding: 22px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+    }
+
+    .brand {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand-title { display: flex; align-items: center; gap: 8px; }
+    .brand-title h1 { font-family: 'Cormorant Garamond', serif; font-size: 1.75rem; font-weight: 600; }
+
+    .btn-icon-text {
+      background: var(--accent-dark);
+      color: #FFF;
+      border: none;
+      padding: 7px 12px;
+      border-radius: 11px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* ================= SISTEM STREAK & ANIMASI API ================= */
+    .streak-card {
+      background: rgba(255, 255, 255, 0.75);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .streak-left { display: flex; align-items: center; gap: 10px; }
+
+    .streak-flame {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: rgba(140, 130, 117, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: all 0.4s ease;
+    }
+
+    .streak-flame .flame-svg { width: 22px; height: 22px; overflow: visible; }
+    .streak-flame .flame-outer { fill: #A3988A; transition: fill 0.4s ease; }
+    .streak-flame .flame-inner { fill: #CFC6BA; transition: fill 0.4s ease; }
+    .streak-flame .flame-spark { opacity: 0; }
+
+    .streak-flame.active {
+      background: radial-gradient(circle, rgba(255, 145, 56, 0.25) 0%, rgba(217, 119, 54, 0.08) 100%);
+      animation: boxGlow 2s infinite alternate ease-in-out;
+    }
+
+    .streak-flame.active .flame-outer {
+      fill: url(#fireGradientOuter);
+      transform-origin: 12px 21px;
+      animation: flameDance 1.6s infinite alternate ease-in-out;
+    }
+
+    .streak-flame.active .flame-inner {
+      fill: url(#fireGradientInner);
+      transform-origin: 12px 21px;
+      animation: flameCore 1.1s infinite alternate ease-in-out;
+    }
+
+    .streak-flame.active .flame-spark-1 {
+      fill: #FF9E2C;
+      opacity: 1;
+      animation: sparkFloat 1.8s infinite ease-out;
+    }
+
+    .streak-flame.active .flame-spark-2 {
+      fill: #FFD166;
+      opacity: 1;
+      animation: sparkFloat 2.2s infinite 0.7s ease-out;
+    }
+
+    @keyframes flameDance {
+      0%   { transform: scale(1, 1) skewX(-2deg); }
+      33%  { transform: scale(0.96, 1.06) skewX(2.5deg); }
+      66%  { transform: scale(1.04, 0.97) skewX(-1.5deg); }
+      100% { transform: scale(0.98, 1.05) skewX(2deg); }
+    }
+    @keyframes flameCore {
+      0%   { transform: scale(0.92, 0.95) translateY(0.5px); }
+      50%  { transform: scale(1.05, 1.08) translateY(-0.5px); }
+      100% { transform: scale(0.95, 1.02) translateY(0px); }
+    }
+    @keyframes boxGlow {
+      0%   { box-shadow: 0 0 10px rgba(235, 110, 40, 0.18); }
+      100% { box-shadow: 0 0 22px rgba(235, 110, 40, 0.42); }
+    }
+    @keyframes sparkFloat {
+      0%   { transform: translateY(0) scale(1); opacity: 0.9; }
+      100% { transform: translateY(-9px) scale(0.2); opacity: 0; }
+    }
+
+    .streak-info h4 { font-size: 0.85rem; font-weight: 700; }
+    .streak-info p { font-size: 0.7rem; color: var(--text-muted); }
+
+    .streak-badge {
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: rgba(140, 130, 117, 0.12);
+      color: var(--text-muted);
+    }
+    .streak-badge.done { background: rgba(217, 119, 54, 0.15); color: var(--streak-active); }
+
+    /* ================= MOOD HEATMAP 28 HARI ================= */
+    .heatmap-card {
+      background: rgba(255, 255, 255, 0.65);
+      border: 1px solid var(--glass-border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .heatmap-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .heatmap-grid {
+      display: grid;
+      grid-template-columns: repeat(14, 1fr);
+      gap: 4px;
+    }
+
+    .heatmap-cell {
+      aspect-ratio: 1;
+      border-radius: 4px;
+      background: rgba(140, 130, 117, 0.12);
+      transition: transform 0.15s;
+    }
+
+    .heatmap-cell:hover { transform: scale(1.25); }
+    .heatmap-cell[data-mood="sparkles"] { background: #E9C46A; }
+    .heatmap-cell[data-mood="sun"] { background: #F4A261; }
+    .heatmap-cell[data-mood="coffee"] { background: #A47148; }
+    .heatmap-cell[data-mood="cloud-rain"] { background: #8E9AAF; }
+    .heatmap-cell[data-mood="moon"] { background: #6D6875; }
+
+    /* ================= KENANGAN PADA HARI INI (ON THIS DAY) ================= */
+    .memory-card {
+      display: none;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(239, 230, 213, 0.75));
+      border: 1px solid var(--accent-sand);
+      border-radius: 14px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .memory-card:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 14px rgba(92, 82, 72, 0.08);
+    }
+
+    .memory-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--streak-active);
+      margin-bottom: 4px;
+    }
+
+    .memory-label {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .memory-title {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .memory-sub {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Bar Pengguna + Tetapan PIN + Eksport */
+    .user-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 12px;
+      background: rgba(255, 255, 255, 0.55);
+      border-radius: 12px;
+      border: 1px solid var(--glass-border);
+      font-size: 0.78rem;
+    }
+
+    .user-info { display: flex; align-items: center; gap: 7px; font-weight: 500; }
+    .user-actions { display: flex; align-items: center; gap: 4px; }
+    .icon-action-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      padding: 4px;
+      border-radius: 6px;
+      transition: all 0.2s;
+    }
+    .icon-action-btn:hover { background: rgba(255, 255, 255, 0.85); color: var(--text-main); }
+    .icon-action-btn.pin-active { color: var(--streak-active); }
+    .icon-action-btn.logout:hover { color: var(--danger); }
+
+    .search-box { position: relative; display: flex; align-items: center; }
+    .search-box i { position: absolute; left: 12px; width: 14px; height: 14px; color: var(--text-muted); }
+    .search-box input {
+      width: 100%;
+      padding: 8px 12px 8px 34px;
+      border-radius: 12px;
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.7);
+      font-family: inherit;
+      font-size: 0.8rem;
+      outline: none;
+    }
+
+    .entries-list {
+      flex: 1;
+      min-height: 110px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 4px;
+    }
+
+    .entries-list::-webkit-scrollbar { width: 4px; }
+    .entries-list::-webkit-scrollbar-thumb { background: var(--accent-sand); border-radius: 10px; }
+
+    .entry-card {
+      padding: 11px 13px;
+      border-radius: 15px;
+      background: rgba(255, 255, 255, 0.45);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .entry-card:hover { background: rgba(255, 255, 255, 0.85); }
+    .entry-card.active {
+      background: #FFFFFF;
+      border-color: var(--accent-sand);
+      box-shadow: 0 4px 15px rgba(92, 82, 72, 0.05);
+    }
+
+    .entry-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+      color: var(--text-muted);
+    }
+
+    .entry-meta-icons { display: flex; align-items: center; gap: 5px; }
+
+    .card-delete-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 3px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+    }
+    .card-delete-btn:hover { background: rgba(184, 93, 93, 0.12); color: var(--danger); }
+
+    .entry-date { font-size: 0.7rem; }
+    .entry-title {
+      font-weight: 600;
+      font-size: 0.88rem;
+      margin-bottom: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .entry-preview {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ================= EDITOR AREA ================= */
+    .editor-area {
+      padding: 28px 38px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+    }
+
+    .editor-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .date-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .mood-selector {
+      display: flex;
+      gap: 5px;
+      background: rgba(255, 255, 255, 0.65);
+      padding: 5px 8px;
+      border-radius: 14px;
+      border: 1px solid var(--glass-border);
+    }
+
+    .mood-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 6px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+    }
+    .mood-btn.selected { background: var(--accent-dark); color: #FFFFFF; }
+
+    /* Petikan Refleksi Harian (Daily Prompt) */
+    .prompt-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.55);
+      border: 1px dashed var(--accent-sand);
+      padding: 9px 14px;
+      border-radius: 14px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .prompt-left { display: flex; align-items: center; gap: 8px; font-style: italic; }
+    .prompt-actions { display: flex; align-items: center; gap: 4px; }
+    .btn-prompt {
+      background: none;
+      border: none;
+      color: var(--accent-dark);
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 8px;
+      font-size: 0.74rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .btn-prompt:hover { background: rgba(255, 255, 255, 0.9); }
+
+    .title-input {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.05rem;
+      font-weight: 600;
+      color: var(--text-main);
+      background: transparent;
+      border: none;
+      outline: none;
+      width: 100%;
+    }
+
+    .content-input {
+      flex: 1;
+      min-height: 135px;
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      resize: none;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.95rem;
+      line-height: 1.8;
+      color: var(--text-main);
+    }
+
+    /* Bar Alat Media (Gambar Max 3, Suara, Lagu) */
+    .media-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn-media {
+      background: rgba(255, 255, 255, 0.75);
+      border: 1px solid var(--glass-border);
+      color: var(--text-main);
+      padding: 8px 13px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+
+    .btn-media:hover { background: #FFFFFF; border-color: var(--accent-sand); }
+    .btn-media.recording {
+      background: rgba(184, 93, 93, 0.15);
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    /* Soundtrack Hari Ini (Input & Pemain Embed) */
+    .song-input-box {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.75);
+      border: 1px solid var(--glass-border);
+      padding: 7px 12px;
+      border-radius: 12px;
+      max-width: 480px;
+    }
+
+    .song-input-box input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 0.8rem;
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .song-embed-container {
+      display: none;
+      position: relative;
+      max-width: 460px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--glass-border);
+      background: #FFF;
+    }
+
+    .song-embed-container iframe {
+      width: 100%;
+      height: 80px;
+      border: none;
+      display: block;
+    }
+
+    /* Grid Gambar Maksimum 3 Keping */
+    .image-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 130px));
+      gap: 12px;
+    }
+
+    .image-thumb {
+      position: relative;
+      aspect-ratio: 1;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--glass-border);
+      background: #FFF;
+      box-shadow: 0 4px 12px rgba(92, 82, 72, 0.05);
+    }
+
+    .image-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+    .remove-media-btn {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(58, 53, 48, 0.82);
+      color: #FFF;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .audio-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.75);
+      border: 1px solid var(--glass-border);
+      padding: 8px 14px;
+      border-radius: 14px;
+      max-width: 420px;
+    }
+
+    .audio-box audio { height: 32px; flex: 1; }
+
+    .editor-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 12px;
+      border-top: 1px solid rgba(140, 130, 117, 0.15);
+    }
+
+    .status-text { font-size: 0.78rem; color: var(--text-muted); display: flex; align-items: center; gap: 6px; }
+    .action-buttons { display: flex; gap: 10px; }
+
+    .btn-delete {
+      background: rgba(184, 93, 93, 0.08);
+      color: var(--danger);
+      border: 1px solid rgba(184, 93, 93, 0.3);
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-save {
+      background: var(--accent-dark);
+      color: #FFF;
+      border: none;
+      padding: 9px 18px;
+      border-radius: 12px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .spin { animation: spin 1s linear infinite; }
+    @keyframes spin { 100% { transform: rotate(360deg); } }
+
+    @media (max-width: 768px) {
+      .diary-container { grid-template-columns: 1fr; height: auto; min-height: 92vh; }
+      .sidebar { border-right: none; border-bottom: 1px solid var(--glass-border); max-height: 430px; }
+      .editor-area { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+
+  <!-- ================= OVERLAY KUNCI PIN 4-DIGIT ================= -->
+  <div class="pin-overlay" id="pinOverlay">
+    <div class="pin-card">
+      <div class="brand-logo">
+        <i data-lucide="shield-check" style="width: 24px; height: 24px;"></i>
+      </div>
+      <div>
+        <h3 id="pinTitle" style="font-family: 'Cormorant Garamond', serif; font-size: 1.6rem;">Masukkan PIN</h3>
+        <p id="pinSubtitle" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 2px;">4-digit keselamatan jurnal anda</p>
+      </div>
+
+      <div class="pin-dots" id="pinDots">
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+      </div>
+
+      <p id="pinError" style="font-size: 0.75rem; color: var(--danger); min-height: 16px;"></p>
+
+      <div class="pin-keypad">
+        <button class="pin-key" onclick="pressPin('1')">1</button>
+        <button class="pin-key" onclick="pressPin('2')">2</button>
+        <button class="pin-key" onclick="pressPin('3')">3</button>
+        <button class="pin-key" onclick="pressPin('4')">4</button>
+        <button class="pin-key" onclick="pressPin('5')">5</button>
+        <button class="pin-key" onclick="pressPin('6')">6</button>
+        <button class="pin-key" onclick="pressPin('7')">7</button>
+        <button class="pin-key" onclick="pressPin('8')">8</button>
+        <button class="pin-key" onclick="pressPin('9')">9</button>
+        <button class="pin-key empty"></button>
+        <button class="pin-key" onclick="pressPin('0')">0</button>
+        <button class="pin-key" onclick="backspacePin()">
+          <i data-lucide="delete" style="width: 18px; height: 18px;"></i>
+        </button>
+      </div>
+
+      <div style="display: flex; gap: 14px; margin-top: 4px;">
+        <button id="pinCancelBtn" onclick="closePinSetup()" style="display: none; background: none; border: none; color: var(--text-muted); font-size: 0.78rem; cursor: pointer;">Batal</button>
+        <button id="pinDisableBtn" onclick="disablePin()" style="display: none; background: none; border: none; color: var(--danger); font-size: 0.78rem; cursor: pointer;">Matikan PIN</button>
+        <button id="pinLogoutBtn" onclick="logout()" style="background: none; border: none; color: var(--text-muted); font-size: 0.78rem; cursor: pointer;">Log Keluar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= AUTH PAGE ================= -->
+  <section class="auth-container" id="authSection">
+    <div class="auth-header">
+      <div class="brand-logo">
+        <i data-lucide="feather" style="width: 24px; height: 24px;"></i>
+      </div>
+      <h1>Dear Diary.</h1>
+      <p>Ruang catatan peribadi yang diselaraskan ke awan</p>
+    </div>
+
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tabLogin" onclick="switchAuthMode('login')">Log Masuk</button>
+      <button class="auth-tab" id="tabRegister" onclick="switchAuthMode('register')">Daftar Akaun</button>
+    </div>
+
+    <form class="auth-form" id="authForm" onsubmit="handleAuthSubmit(event)">
+      <div class="input-group" id="nameGroup" style="display: none;">
+        <label>Nama Panggilan</label>
+        <div class="input-wrapper">
+          <i data-lucide="user"></i>
+          <input type="text" id="authName" placeholder="Nama anda">
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label>Alamat E-mel</label>
+        <div class="input-wrapper">
+          <i data-lucide="mail"></i>
+          <input type="email" id="authEmail" required placeholder="nama@emel.com">
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label>Kata Laluan</label>
+        <div class="input-wrapper">
+          <i data-lucide="lock"></i>
+          <input type="password" id="authPassword" required placeholder="••••••••">
+        </div>
+      </div>
+
+      <div class="auth-message" id="authMessage"></div>
+
+      <button type="submit" class="btn-primary" id="authSubmitBtn">
+        <span>Log Masuk</span>
+        <i data-lucide="arrow-right" style="width: 16px; height: 16px;"></i>
+      </button>
+    </form>
+  </section>
+
+  <!-- ================= DIARY MAIN APP ================= -->
+  <div class="diary-container" id="diarySection">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-title">
+          <i data-lucide="book-open" style="width: 20px; height: 20px; color: var(--accent-dark);"></i>
+          <h1>Dear Diary.</h1>
+        </div>
+        <button class="btn-icon-text" onclick="createNewEntry()">
+          <i data-lucide="plus" style="width: 14px; height: 14px;"></i>
+          <span>Baharu</span>
+        </button>
+      </div>
+
+      <!-- Sistem Streak dengan Animasi Api -->
+      <div class="streak-card">
+        <div class="streak-left">
+          <div class="streak-flame" id="streakFlame">
+            <svg class="flame-svg" viewBox="0 0 24 24" fill="none">
+              <defs>
+                <linearGradient id="fireGradientOuter" x1="12" y1="2" x2="12" y2="22" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FFB703"/>
+                  <stop offset="55%" stop-color="#FB8500"/>
+                  <stop offset="100%" stop-color="#D94E1F"/>
+                </linearGradient>
+                <linearGradient id="fireGradientInner" x1="12" y1="9" x2="12" y2="21" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FFF3B0"/>
+                  <stop offset="100%" stop-color="#FFB703"/>
+                </linearGradient>
+              </defs>
+              <circle class="flame-spark flame-spark-1" cx="7.5" cy="7" r="1.1"/>
+              <circle class="flame-spark flame-spark-2" cx="16.5" cy="6" r="0.9"/>
+              <path class="flame-outer" d="M12 2.5C12 2.5 17.5 7.2 17.5 13.2C17.5 17.4 14.9 21 12 21C9.1 21 6.5 17.4 6.5 13.2C6.5 10.6 7.8 8.3 9.1 6.8C9.1 6.8 9.2 9.1 10.6 9.5C10.1 6.5 12 2.5 12 2.5Z"/>
+              <path class="flame-inner" d="M12 10.5C12 10.5 14.8 13.1 14.8 16.2C14.8 18.6 13.5 20.5 12 20.5C10.5 20.5 9.2 18.6 9.2 16.2C9.2 14.2 10.6 12.1 12 10.5Z"/>
+            </svg>
+          </div>
+          <div class="streak-info">
+            <h4 id="streakCountText">0 Hari Streak</h4>
+            <p id="streakSubText">Tulis hari ini untuk mula</p>
+          </div>
+        </div>
+        <span class="streak-badge" id="streakBadge">Belum</span>
+      </div>
+
+      <!-- Mood Heatmap (28 Hari Terakhir) -->
+      <div class="heatmap-card">
+        <div class="heatmap-header">
+          <span>Jejak Mood (28 Hari)</span>
+          <span id="heatmapCount">0 catatan</span>
+        </div>
+        <div class="heatmap-grid" id="heatmapGrid"></div>
+      </div>
+
+      <!-- 2. Kenangan Pada Hari Ini (On This Day) -->
+      <div class="memory-card" id="memoryCard" onclick="openMemoryEntry()">
+        <div class="memory-header">
+          <div class="memory-label">
+            <i data-lucide="history" style="width: 13px; height: 13px;"></i>
+            <span>Imbauan Kenangan</span>
+          </div>
+          <span id="memoryTimeAgo">1 tahun lalu</span>
+        </div>
+        <div class="memory-title" id="memoryTitle">Tajuk Kenangan</div>
+        <div class="memory-sub" id="memorySub">Klik untuk baca semula catatan ini</div>
+      </div>
+
+      <!-- Bar Pengguna + Tetapan PIN + Eksport Jurnal -->
+      <div class="user-bar">
+        <div class="user-info">
+          <i data-lucide="user-check" style="width: 14px; height: 14px; color: var(--text-muted);"></i>
+          <span id="displayUserName">Pengguna</span>
+        </div>
+        <div class="user-actions">
+          <button class="icon-action-btn" onclick="exportDiaryTxt()" title="Muat Turun Arkib Jurnal (.txt)">
+            <i data-lucide="download" style="width: 14px; height: 14px;"></i>
+          </button>
+          <button class="icon-action-btn" id="pinToggleBtn" onclick="openPinSetup()" title="Tetapkan Kunci PIN 4-Digit">
+            <i data-lucide="key-round" style="width: 14px; height: 14px;"></i>
+          </button>
+          <button class="icon-action-btn logout" onclick="logout()" title="Log Keluar">
+            <i data-lucide="log-out" style="width: 14px; height: 14px;"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="search-box">
+        <i data-lucide="search"></i>
+        <input type="text" id="searchInput" placeholder="Cari kenangan..." oninput="renderEntries()">
+      </div>
+
+      <div class="entries-list" id="entriesList"></div>
+    </aside>
+
+    <main class="editor-area">
+      <div class="editor-top">
+        <div class="date-badge">
+          <i data-lucide="calendar" style="width: 16px; height: 16px;"></i>
+          <span id="displayDate">Selasa, 8 Disember 2026</span>
+        </div>
+        
+        <div class="mood-selector">
+          <button class="mood-btn selected" data-mood="sparkles" onclick="selectMood('sparkles')" title="Inspirasi">
+            <i data-lucide="sparkles" style="width: 16px; height: 16px;"></i>
+          </button>
+          <button class="mood-btn" data-mood="sun" onclick="selectMood('sun')" title="Ceria">
+            <i data-lucide="sun" style="width: 16px; height: 16px;"></i>
+          </button>
+          <button class="mood-btn" data-mood="coffee" onclick="selectMood('coffee')" title="Tenang">
+            <i data-lucide="coffee" style="width: 16px; height: 16px;"></i>
+          </button>
+          <button class="mood-btn" data-mood="cloud-rain" onclick="selectMood('cloud-rain')" title="Mendung">
+            <i data-lucide="cloud-rain" style="width: 16px; height: 16px;"></i>
+          </button>
+          <button class="mood-btn" data-mood="moon" onclick="selectMood('moon')" title="Refleksi">
+            <i data-lucide="moon" style="width: 16px; height: 16px;"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Petikan Refleksi Harian (Daily Prompt) -->
+      <div class="prompt-banner">
+        <div class="prompt-left">
+          <i data-lucide="quote" style="width: 14px; height: 14px; flex-shrink: 0;"></i>
+          <span id="dailyPromptText">Apa satu perkara kecil yang membuatkan awak tersenyum hari ini?</span>
+        </div>
+        <div class="prompt-actions">
+          <button type="button" class="btn-prompt" onclick="usePrompt()" title="Guna soalan ini">
+            <i data-lucide="corner-down-left" style="width: 13px; height: 13px;"></i>
+            <span>Guna</span>
+          </button>
+          <button type="button" class="btn-prompt" onclick="nextPrompt()" title="Tukar soalan lain">
+            <i data-lucide="refresh-cw" style="width: 13px; height: 13px;"></i>
+          </button>
+        </div>
+      </div>
+
+      <input type="text" class="title-input" id="entryTitle" placeholder="Tajuk hari ini...">
+      
+      <textarea class="content-input" id="entryContent" placeholder="Tulis apa sahaja yang bermain di fikiranmu hari ini..."></textarea>
+
+      <!-- Bar Alat Media (Gambar Max 3, Suara, Lagu) -->
+      <div class="media-toolbar">
+        <input type="file" id="imageInput" accept="image/*" multiple style="display: none;" onchange="handleImageUpload(event)">
+        <button type="button" class="btn-media" onclick="document.getElementById('imageInput').click()">
+          <i data-lucide="image-plus" style="width: 15px; height: 15px;"></i>
+          <span id="imgCountLabel">Gambar (0/3)</span>
+        </button>
+
+        <button type="button" class="btn-media" id="recordBtn" onclick="toggleRecording()">
+          <i data-lucide="mic" style="width: 15px; height: 15px;"></i>
+          <span id="recordLabel">Suara (Max 30s)</span>
+        </button>
+
+        <button type="button" class="btn-media" onclick="toggleSongBox()">
+          <i data-lucide="music" style="width: 15px; height: 15px;"></i>
+          <span>Soundtrack</span>
+        </button>
+      </div>
+
+      <!-- Input & Pemain Soundtrack Hari Ini (Spotify / YouTube) -->
+      <div class="song-input-box" id="songInputBox">
+        <i data-lucide="link" style="width: 14px; height: 14px; color: var(--text-muted);"></i>
+        <input type="text" id="songUrlInput" placeholder="Tampal pautan lagu Spotify atau YouTube..." oninput="updateSongPreview(this.value)">
+        <button type="button" class="card-delete-btn" onclick="clearSong()" title="Buang Lagu">
+          <i data-lucide="x" style="width: 15px; height: 15px;"></i>
+        </button>
+      </div>
+
+      <div class="song-embed-container" id="songEmbedContainer">
+        <iframe id="songIframe" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+      </div>
+
+      <!-- Pratonton Gambar (Maksimum 3 Keping) -->
+      <div class="image-grid" id="imageGrid"></div>
+
+      <!-- Pemain Rakaman Suara -->
+      <div class="audio-box" id="audioBox" style="display: none;">
+        <i data-lucide="volume-2" style="width: 18px; height: 18px; color: var(--accent-dark);"></i>
+        <audio id="audioPlayer" controls></audio>
+        <button type="button" class="card-delete-btn" onclick="removeAudio()" title="Padam Rakaman">
+          <i data-lucide="x" style="width: 16px; height: 16px;"></i>
+        </button>
+      </div>
+
+      <div class="editor-footer">
+        <span class="status-text" id="statusText">Sedia untuk menulis</span>
+        <div class="action-buttons">
+          <button class="btn-delete" id="deleteBtn" onclick="deleteEntry()" style="display: none;">
+            <i data-lucide="trash-2" style="width: 15px; height: 15px;"></i>
+            <span>Padam Diari</span>
+          </button>
+          <button class="btn-save" id="saveBtn" onclick="saveEntry()">
+            <i data-lucide="check" style="width: 15px; height: 15px;"></i>
+            <span>Simpan Catatan</span>
+          </button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // GANTIKAN DENGAN URL WEB APP APPS SCRIPT ANDA
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzo9Az1wyOmjAv2uiKm5ihdV5YTLhWfC3bllhITqW5SWaFPQqBGOVrmXrscHNMWA2kKbQ/exec';
+    const MAX_IMAGES = 3;
+
+    let authMode = 'login';
+    let currentUser = JSON.parse(localStorage.getItem('dear_diary_user')) || null;
+    let entries = [];
+    let currentEntryId = null;
+    let selectedMood = 'sparkles';
+    let memoryEntryId = null;
+    
+    // State Media & Lagu
+    let currentImages = [];
+    let currentAudio = '';
+    let currentSong = '';
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let recordTimer = null;
+    let recordSeconds = 0;
+
+    // State PIN 4-Digit
+    let pinMode = 'unlock';
+    let pinBuffer = '';
+
+    // Senarai Petikan Refleksi Harian
+    const DAILY_PROMPTS = [
+      "Apa satu perkara kecil yang membuatkan awak tersenyum hari ini?",
+      "Jika hari ini adalah sebuah bab dalam buku, apakah tajuk yang paling sesuai?",
+      "Siapakah individu yang awak rasa bersyukur kerana hadir dalam hidup hari ini?",
+      "Apakah perkara yang sedang membebankan fikiran dan ingin dilepaskan malam ini?",
+      "Apakah pencapaian kecil hari ini yang patut awak banggakan?",
+      "Bagaimana perasaan sebenar awak di sebalik senyuman hari ini?",
+      "Apakah satu perkara yang awak pelajari tentang diri sendiri minggu ini?"
+    ];
+    let currentPromptIndex = Math.floor(Math.random() * DAILY_PROMPTS.length);
+
+    lucide.createIcons();
+
+    function formatDate(dateObj) {
+      const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+      return dateObj.toLocaleDateString('ms-MY', options);
+    }
+
+    function getTodayISO() {
+      return new Date().toISOString().split('T')[0];
+    }
+
+    window.onload = () => {
+      document.getElementById('dailyPromptText').textContent = DAILY_PROMPTS[currentPromptIndex];
+      if (currentUser) {
+        if (currentUser.pin && currentUser.pin.length === 4) {
+          showPinLock();
+        } else {
+          enterDiaryApp();
+        }
+      }
+    };
+
+    /* ================= 2. KENANGAN PADA HARI INI (ON THIS DAY) ================= */
+    function checkOnThisDay() {
+      const todayISO = getTodayISO(); // YYYY-MM-DD
+      const [todayYear, todayMonth, todayDay] = todayISO.split('-');
+      const card = document.getElementById('memoryCard');
+
+      // Cari catatan pada tarikh sama tahun lepas, atau tarikh hari bulan sama pada bulan lepas
+      const pastMemories = entries.filter(e => {
+        if (!e.isoDate || e.isoDate === todayISO) return false;
+        const [y, m, d] = e.isoDate.split('-');
+        const isSameDayYearly = (m === todayMonth && d === todayDay && y !== todayYear);
+        const isSameDayMonthly = (d === todayDay && m !== todayMonth);
+        return isSameDayYearly || isSameDayMonthly;
+      });
+
+      if (pastMemories.length > 0) {
+        const mem = pastMemories[0];
+        memoryEntryId = mem.id;
+        const [y, m] = mem.isoDate.split('-');
+        
+        let timeText = '';
+        if (y !== todayYear) {
+          const yearDiff = parseInt(todayYear) - parseInt(y);
+          timeText = `${yearDiff} tahun lalu`;
+        } else {
+          const monthDiff = Math.abs(parseInt(todayMonth) - parseInt(m));
+          timeText = `${monthDiff} bulan lalu`;
+        }
+
+        document.getElementById('memoryTimeAgo').textContent = timeText;
+        document.getElementById('memoryTitle').textContent = mem.title || 'Tanpa Tajuk';
+        document.getElementById('memorySub').textContent = mem.date;
+        card.style.display = 'block';
+      } else {
+        memoryEntryId = null;
+        card.style.display = 'none';
+      }
+    }
+
+    function openMemoryEntry() {
+      if (memoryEntryId) {
+        loadEntry(memoryEntryId);
+      }
+    }
+
+    /* ================= 4. MUAT TURUN / EKSPORT JURNAL (.TXT) ================= */
+    function exportDiaryTxt() {
+      if (entries.length === 0) {
+        setStatus('Tiada catatan untuk dimuat turun');
+        return;
+      }
+
+      let output = `=========================================\n`;
+      output += `DEAR DIARY — ARKIB JURNAL PERIBADI\n`;
+      output += `Pemilik: ${currentUser.name} (${currentUser.email})\n`;
+      output += `Tarikh Eksport: ${formatDate(new Date())}\n`;
+      output += `Jumlah Catatan: ${entries.length}\n`;
+      output += `=========================================\n\n`;
+
+      entries.forEach((entry, idx) => {
+        output += `[${idx + 1}] ${entry.date}\n`;
+        output += `Tajuk: ${entry.title || 'Tanpa Tajuk'}\n`;
+        output += `Mood: ${entry.mood || '-'}\n`;
+        if (entry.song) output += `Soundtrack: ${entry.song}\n`;
+        if (entry.images && entry.images.length > 0) output += `Lampiran Gambar: ${entry.images.length} keping\n`;
+        if (entry.audio) output += `Rakaman Suara: Disertakan dalam awan\n`;
+        output += `-----------------------------------------\n`;
+        output += `${entry.content || '(Tiada kandungan teks)'}\n`;
+        output += `\n=========================================\n\n`;
+      });
+
+      const blob = new Blob([output], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Dear_Diary_${currentUser.name.replace(/\s+/g, '_')}_${getTodayISO()}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      setStatus('Arkib jurnal berjaya dimuat turun');
+    }
+
+    /* ================= KUNCI PIN PRIVASI 4-DIGIT ================= */
+    function showPinLock() {
+      pinMode = 'unlock';
+      pinBuffer = '';
+      document.getElementById('authSection').style.display = 'none';
+      document.getElementById('pinTitle').textContent = 'Jurnal Dikunci';
+      document.getElementById('pinSubtitle').textContent = 'Masukkan 4-digit PIN untuk membuka';
+      document.getElementById('pinError').textContent = '';
+      document.getElementById('pinCancelBtn').style.display = 'none';
+      document.getElementById('pinDisableBtn').style.display = 'none';
+      document.getElementById('pinLogoutBtn').style.display = 'inline-block';
+      updatePinDots();
+      document.getElementById('pinOverlay').style.display = 'flex';
+    }
+
+    function openPinSetup() {
+      pinMode = 'setup';
+      pinBuffer = '';
+      document.getElementById('pinTitle').textContent = currentUser.pin ? 'Tukar PIN Baharu' : 'Tetapkan PIN 4-Digit';
+      document.getElementById('pinSubtitle').textContent = 'Melindungi diari anda di semua peranti';
+      document.getElementById('pinError').textContent = '';
+      document.getElementById('pinCancelBtn').style.display = 'inline-block';
+      document.getElementById('pinDisableBtn').style.display = currentUser.pin ? 'inline-block' : 'none';
+      document.getElementById('pinLogoutBtn').style.display = 'none';
+      updatePinDots();
+      document.getElementById('pinOverlay').style.display = 'flex';
+    }
+
+    function closePinSetup() {
+      document.getElementById('pinOverlay').style.display = 'none';
+    }
+
+    function pressPin(digit) {
+      if (pinBuffer.length >= 4) return;
+      pinBuffer += digit;
+      updatePinDots();
+
+      if (pinBuffer.length === 4) {
+        setTimeout(handlePinComplete, 180);
+      }
+    }
+
+    function backspacePin() {
+      pinBuffer = pinBuffer.slice(0, -1);
+      updatePinDots();
+    }
+
+    function updatePinDots() {
+      const dots = document.querySelectorAll('#pinDots .pin-dot');
+      dots.forEach((dot, idx) => {
+        dot.classList.toggle('filled', idx < pinBuffer.length);
+      });
+    }
+
+    async function handlePinComplete() {
+      if (pinMode === 'unlock') {
+        if (pinBuffer === currentUser.pin) {
+          document.getElementById('pinOverlay').style.display = 'none';
+          enterDiaryApp();
+        } else {
+          document.getElementById('pinError').textContent = 'PIN salah. Sila cuba lagi.';
+          pinBuffer = '';
+          updatePinDots();
+        }
+      } else if (pinMode === 'setup') {
+        const newPin = pinBuffer;
+        document.getElementById('pinError').style.color = 'var(--text-muted)';
+        document.getElementById('pinError').textContent = 'Menyimpan PIN...';
+
+        try {
+          const res = await callAppsScript({ action: 'updatePin', email: currentUser.email, pin: newPin });
+          if (res.status === 'success') {
+            currentUser.pin = newPin;
+            localStorage.setItem('dear_diary_user', JSON.stringify(currentUser));
+            updatePinIconState();
+            closePinSetup();
+            setStatus('PIN keselamatan diaktifkan');
+          }
+        } catch (err) {
+          document.getElementById('pinError').style.color = 'var(--danger)';
+          document.getElementById('pinError').textContent = 'Gagal menyimpan PIN.';
+        }
+      }
+    }
+
+    async function disablePin() {
+      document.getElementById('pinError').style.color = 'var(--text-muted)';
+      document.getElementById('pinError').textContent = 'Mematikan PIN...';
+      try {
+        const res = await callAppsScript({ action: 'updatePin', email: currentUser.email, pin: '' });
+        if (res.status === 'success') {
+          currentUser.pin = '';
+          localStorage.setItem('dear_diary_user', JSON.stringify(currentUser));
+          updatePinIconState();
+          closePinSetup();
+          setStatus('Kunci PIN dimatikan');
+        }
+      } catch (err) {
+        document.getElementById('pinError').textContent = 'Ralat berlaku.';
+      }
+    }
+
+    function updatePinIconState() {
+      const btn = document.getElementById('pinToggleBtn');
+      if (currentUser && currentUser.pin) {
+        btn.classList.add('pin-active');
+        btn.title = 'PIN Aktif (Klik untuk ubah)';
+      } else {
+        btn.classList.remove('pin-active');
+        btn.title = 'Tetapkan Kunci PIN 4-Digit';
+      }
+    }
+
+    /* ================= AUTH & APPS SCRIPT ================= */
+    function switchAuthMode(mode) {
+      authMode = mode;
+      document.getElementById('tabLogin').classList.toggle('active', mode === 'login');
+      document.getElementById('tabRegister').classList.toggle('active', mode === 'register');
+      document.getElementById('nameGroup').style.display = mode === 'register' ? 'flex' : 'none';
+      document.getElementById('authName').required = (mode === 'register');
+      document.getElementById('authSubmitBtn').innerHTML = mode === 'login' 
+        ? '<span>Log Masuk</span><i data-lucide="arrow-right" style="width: 16px; height: 16px;"></i>'
+        : '<span>Cipta Akaun</span><i data-lucide="user-plus" style="width: 16px; height: 16px;"></i>';
+      document.getElementById('authMessage').textContent = '';
+      lucide.createIcons();
+    }
+
+    async function callAppsScript(payload) {
+      if (APPS_SCRIPT_URL.includes('MASUKKAN_URL')) {
+        throw new Error('Sila masukkan URL Google Apps Script anda di dalam kod terlebih dahulu.');
+      }
+      const response = await fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify(payload)
+      });
+      return await response.json();
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById('authEmail').value.trim();
+      const password = document.getElementById('authPassword').value.trim();
+      const name = document.getElementById('authName').value.trim();
+      const msgEl = document.getElementById('authMessage');
+      const btn = document.getElementById('authSubmitBtn');
+
+      msgEl.style.color = 'var(--text-muted)';
+      msgEl.textContent = 'Menghubungkan ke pelayan...';
+      btn.disabled = true;
+
+      try {
+        const payload = authMode === 'register' 
+          ? { action: 'register', email, name, password }
+          : { action: 'login', email, password };
+
+        const res = await callAppsScript(payload);
+
+        if (res.status === 'success') {
+          currentUser = res.user;
+          localStorage.setItem('dear_diary_user', JSON.stringify(currentUser));
+          enterDiaryApp();
+        } else {
+          msgEl.style.color = 'var(--danger)';
+          msgEl.textContent = res.message;
+        }
+      } catch (err) {
+        msgEl.style.color = 'var(--danger)';
+        msgEl.textContent = err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function enterDiaryApp() {
+      document.getElementById('authSection').style.display = 'none';
+      document.getElementById('pinOverlay').style.display = 'none';
+      document.getElementById('diarySection').style.display = 'grid';
+      document.getElementById('displayUserName').textContent = currentUser.name;
+      updatePinIconState();
+      
+      setStatus('Menyelaraskan catatan...', true);
+
+      try {
+        const res = await callAppsScript({ action: 'getEntries', email: currentUser.email });
+        if (res.status === 'success') {
+          entries = res.entries;
+          updateStreakUI();
+          renderHeatmap();
+          checkOnThisDay();
+          renderEntries();
+          if (entries.length > 0) {
+            loadEntry(entries[0].id);
+          } else {
+            createNewEntry();
+          }
+          setStatus('Diselaraskan dengan awan');
+        }
+      } catch (err) {
+        setStatus('Gagal memuatkan data');
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem('dear_diary_user');
+      currentUser = null;
+      entries = [];
+      document.getElementById('pinOverlay').style.display = 'none';
+      document.getElementById('diarySection').style.display = 'none';
+      document.getElementById('authSection').style.display = 'flex';
+      document.getElementById('authPassword').value = '';
+    }
+
+    /* ================= STREAK & MOOD HEATMAP ================= */
+    function updateStreakUI() {
+      const uniqueDates = [...new Set(entries.map(e => e.isoDate).filter(Boolean))].sort().reverse();
+      const today = getTodayISO();
+      
+      const yesterdayObj = new Date();
+      yesterdayObj.setDate(yesterdayObj.getDate() - 1);
+      const yesterday = yesterdayObj.toISOString().split('T')[0];
+
+      const hasWrittenToday = uniqueDates.includes(today);
+      let streak = 0;
+
+      if (uniqueDates.length > 0) {
+        let checkDate = hasWrittenToday ? new Date(today) : (uniqueDates[0] === yesterday ? new Date(yesterday) : null);
+        if (checkDate) {
+          while (true) {
+            const iso = checkDate.toISOString().split('T')[0];
+            if (uniqueDates.includes(iso)) {
+              streak++;
+              checkDate.setDate(checkDate.getDate() - 1);
+            } else {
+              break;
+            }
+          }
+        }
+      }
+
+      const flameEl = document.getElementById('streakFlame');
+      const countEl = document.getElementById('streakCountText');
+      const subEl = document.getElementById('streakSubText');
+      const badgeEl = document.getElementById('streakBadge');
+
+      countEl.textContent = `${streak} Hari Streak`;
+      if (hasWrittenToday) {
+        flameEl.classList.add('active');
+        subEl.textContent = 'Catatan hari ini selesai';
+        badgeEl.textContent = 'Aktif';
+        badgeEl.classList.add('done');
+      } else {
+        flameEl.classList.remove('active');
+        subEl.textContent = streak > 0 ? 'Tulis hari ini untuk kekalkan!' : 'Tulis hari ini untuk mula';
+        badgeEl.textContent = 'Belum';
+        badgeEl.classList.remove('done');
+      }
+    }
+
+    function renderHeatmap() {
+      const grid = document.getElementById('heatmapGrid');
+      const countLabel = document.getElementById('heatmapCount');
+      grid.innerHTML = '';
+
+      const moodMap = {};
+      [...entries].reverse().forEach(e => {
+        if (e.isoDate) moodMap[e.isoDate] = e.mood || 'sparkles';
+      });
+
+      let activeDays = 0;
+      for (let i = 27; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        const iso = d.toISOString().split('T')[0];
+        const cell = document.createElement('div');
+        cell.className = 'heatmap-cell';
+
+        if (moodMap[iso]) {
+          cell.dataset.mood = moodMap[iso];
+          cell.title = `${iso} (${moodMap[iso]})`;
+          activeDays++;
+        } else {
+          cell.title = `${iso} — Tiada catatan`;
+        }
+        grid.appendChild(cell);
+      }
+
+      countLabel.textContent = `${activeDays}/28 hari`;
+    }
+
+    /* ================= DAILY PROMPT ================= */
+    function nextPrompt() {
+      currentPromptIndex = (currentPromptIndex + 1) % DAILY_PROMPTS.length;
+      document.getElementById('dailyPromptText').textContent = DAILY_PROMPTS[currentPromptIndex];
+    }
+
+    function usePrompt() {
+      const promptText = DAILY_PROMPTS[currentPromptIndex];
+      const contentEl = document.getElementById('entryContent');
+      const prefix = contentEl.value.trim() ? '\n\n' : '';
+      contentEl.value += `${prefix}"${promptText}"\n`;
+      contentEl.focus();
+    }
+
+    /* ================= SOUNDTRACK HARI INI ================= */
+    function toggleSongBox() {
+      const box = document.getElementById('songInputBox');
+      box.style.display = box.style.display === 'flex' ? 'none' : 'flex';
+      if (box.style.display === 'flex') {
+        document.getElementById('songUrlInput').focus();
+      }
+    }
+
+    function parseEmbedUrl(url) {
+      if (!url) return '';
+      if (url.includes('open.spotify.com/')) {
+        return url.replace('open.spotify.com/', 'open.spotify.com/embed/').split('?')[0];
+      }
+      const ytMatch = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([^&?]+)/);
+      if (ytMatch && ytMatch[1]) {
+        return `https://www.youtube.com/embed/${ytMatch[1]}`;
+      }
+      return '';
+    }
+
+    function updateSongPreview(url) {
+      currentSong = url.trim();
+      const embedUrl = parseEmbedUrl(currentSong);
+      const container = document.getElementById('songEmbedContainer');
+      const iframe = document.getElementById('songIframe');
+
+      if (embedUrl) {
+        iframe.src = embedUrl;
+        container.style.display = 'block';
+      } else {
+        iframe.src = '';
+        container.style.display = 'none';
+      }
+    }
+
+    function clearSong() {
+      currentSong = '';
+      document.getElementById('songUrlInput').value = '';
+      document.getElementById('songIframe').src = '';
+      document.getElementById('songEmbedContainer').style.display = 'none';
+      document.getElementById('songInputBox').style.display = 'none';
+    }
+
+    /* ================= GAMBAR (MAX 3) & RAKAMAN SUARA ================= */
+    function handleImageUpload(event) {
+      const files = Array.from(event.target.files);
+      const remaining = MAX_IMAGES - currentImages.length;
+
+      if (remaining <= 0) {
+        alert(`Maksimum ${MAX_IMAGES} keping gambar sahaja dibenarkan untuk setiap catatan.`);
+        return;
+      }
+
+      files.slice(0, remaining).forEach(file => {
+        compressImage(file, (compressedBase64) => {
+          currentImages.push(compressedBase64);
+          renderMediaPreviews();
+        });
+      });
+      event.target.value = '';
+    }
+
+    function compressImage(file, callback) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const MAX_WIDTH = 1000;
+          let width = img.width;
+          let height = img.height;
+
+          if (width > MAX_WIDTH) {
+            height *= MAX_WIDTH / width;
+            width = MAX_WIDTH;
+          }
+
+          canvas.width = width;
+          canvas.height = height;
+          canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+          callback(canvas.toDataURL('image/jpeg', 0.75));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeImage(index) {
+      currentImages.splice(index, 1);
+      renderMediaPreviews();
+    }
+
+    async function toggleRecording() {
+      if (mediaRecorder && mediaRecorder.state === 'recording') {
+        stopRecording();
+        return;
+      }
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        mediaRecorder = new MediaRecorder(stream);
+        audioChunks = [];
+        recordSeconds = 0;
+
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data.size > 0) audioChunks.push(e.data);
+        };
+
+        mediaRecorder.onstop = () => {
+          const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            currentAudio = reader.result;
+            renderMediaPreviews();
+          };
+          reader.readAsDataURL(audioBlob);
+          stream.getTracks().forEach(track => track.stop());
+        };
+
+        mediaRecorder.start();
+        const btn = document.getElementById('recordBtn');
+        const label = document.getElementById('recordLabel');
+        btn.classList.add('recording');
+        label.textContent = 'Merakam... (30s)';
+
+        recordTimer = setInterval(() => {
+          recordSeconds++;
+          const left = 30 - recordSeconds;
+          label.textContent = `Merakam... (${left}s)`;
+          if (left <= 0) stopRecording();
+        }, 1000);
+
+      } catch (err) {
+        alert('Akses mikrofon diperlukan untuk merakam suara.');
+      }
+    }
+
+    function stopRecording() {
+      if (mediaRecorder && mediaRecorder.state === 'recording') {
+        mediaRecorder.stop();
+      }
+      clearInterval(recordTimer);
+      document.getElementById('recordBtn').classList.remove('recording');
+      document.getElementById('recordLabel').textContent = 'Rakam Semula (30s)';
+    }
+
+    function removeAudio() {
+      currentAudio = '';
+      document.getElementById('recordLabel').textContent = 'Suara (Max 30s)';
+      renderMediaPreviews();
+    }
+
+    function renderMediaPreviews() {
+      document.getElementById('imgCountLabel').textContent = `Gambar (${currentImages.length}/${MAX_IMAGES})`;
+      const grid = document.getElementById('imageGrid');
+      grid.innerHTML = '';
+
+      currentImages.forEach((src, index) => {
+        const div = document.createElement('div');
+        div.className = 'image-thumb';
+        div.innerHTML = `
+          <img src="${src}" alt="Lampiran">
+          <button type="button" class="remove-media-btn" onclick="removeImage(${index})">
+            <i data-lucide="x" style="width: 12px; height: 12px;"></i>
+          </button>
+        `;
+        grid.appendChild(div);
+      });
+
+      const audioBox = document.getElementById('audioBox');
+      const audioPlayer = document.getElementById('audioPlayer');
+      if (currentAudio) {
+        audioBox.style.display = 'flex';
+        audioPlayer.src = currentAudio;
+      } else {
+        audioBox.style.display = 'none';
+        audioPlayer.src = '';
+      }
+
+      lucide.createIcons();
+    }
+
+    /* ================= OPERASI DIARI ================= */
+    function setStatus(text, loading = false) {
+      const statusEl = document.getElementById('statusText');
+      if (loading) {
+        statusEl.innerHTML = `<i data-lucide="loader-2" class="spin" style="width: 14px; height: 14px;"></i> ${text}`;
+        lucide.createIcons();
+      } else {
+        statusEl.textContent = text;
+      }
+    }
+
+    function selectMood(mood) {
+      selectedMood = mood;
+      document.querySelectorAll('.mood-btn').forEach(btn => {
+        btn.classList.toggle('selected', btn.dataset.mood === mood);
+      });
+    }
+
+    function renderEntries() {
+      const listEl = document.getElementById('entriesList');
+      const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+      listEl.innerHTML = '';
+
+      const filtered = entries.filter(entry => 
+        entry.title.toLowerCase().includes(searchTerm) || 
+        entry.content.toLowerCase().includes(searchTerm)
+      );
+
+      filtered.forEach(entry => {
+        const card = document.createElement('div');
+        card.className = `entry-card ${entry.id === currentEntryId ? 'active' : ''}`;
+        card.onclick = () => loadEntry(entry.id);
+
+        const hasImg = entry.images && entry.images.length > 0;
+        const hasAudio = Boolean(entry.audio);
+        const hasSong = Boolean(entry.song);
+
+        card.innerHTML = `
+          <div class="entry-card-header">
+            <span class="entry-date">${entry.date}</span>
+            <div class="entry-meta-icons">
+              ${hasSong ? '<i data-lucide="music" style="width: 12px; height: 12px;"></i>' : ''}
+              ${hasImg ? '<i data-lucide="image" style="width: 12px; height: 12px;"></i>' : ''}
+              ${hasAudio ? '<i data-lucide="mic" style="width: 12px; height: 12px;"></i>' : ''}
+              <i data-lucide="${entry.mood || 'sparkles'}" style="width: 12px; height: 12px;"></i>
+              <button class="card-delete-btn" onclick="deleteEntryById(event, '${entry.id}')" title="Padam catatan ini">
+                <i data-lucide="trash-2" style="width: 12px; height: 12px;"></i>
+              </button>
+            </div>
+          </div>
+          <div class="entry-title">${entry.title || 'Tanpa Tajuk'}</div>
+          <div class="entry-preview">${entry.content || 'Tiada kandungan teks...'}</div>
+        `;
+        listEl.appendChild(card);
+      });
+
+      lucide.createIcons();
+    }
+
+    function loadEntry(id) {
+      const entry = entries.find(e => e.id === id);
+      if (!entry) return;
+
+      currentEntryId = entry.id;
+      document.getElementById('displayDate').textContent = entry.date;
+      document.getElementById('entryTitle').value = entry.title;
+      document.getElementById('entryContent').value = entry.content;
+      selectMood(entry.mood || 'sparkles');
+
+      currentImages = Array.isArray(entry.images) ? entry.images.slice(0, MAX_IMAGES) : [];
+      currentAudio = entry.audio || '';
+      currentSong = entry.song || '';
+
+      document.getElementById('songUrlInput').value = currentSong;
+      document.getElementById('songInputBox').style.display = currentSong ? 'flex' : 'none';
+      updateSongPreview(currentSong);
+
+      renderMediaPreviews();
+      document.getElementById('deleteBtn').style.display = 'flex';
+      setStatus('Catatan dimuatkan');
+      renderEntries();
+    }
+
+    function createNewEntry() {
+      currentEntryId = null;
+      document.getElementById('displayDate').textContent = formatDate(new Date());
+      document.getElementById('entryTitle').value = '';
+      document.getElementById('entryContent').value = '';
+      selectMood('sparkles');
+
+      currentImages = [];
+      currentAudio = '';
+      clearSong();
+      document.getElementById('recordLabel').textContent = 'Suara (Max 30s)';
+      renderMediaPreviews();
+
+      document.getElementById('deleteBtn').style.display = 'none';
+      setStatus('Menulis catatan baharu');
+      document.getElementById('entryTitle').focus();
+      renderEntries();
+    }
+
+    async function saveEntry() {
+      const title = document.getElementById('entryTitle').value.trim();
+      const content = document.getElementById('entryContent').value.trim();
+      const saveBtn = document.getElementById('saveBtn');
+
+      if (!title && !content && currentImages.length === 0 && !currentAudio && !currentSong) {
+        setStatus('Sila tulis sesuatu atau tambah media dahulu');
+        return;
+      }
+
+      saveBtn.disabled = true;
+      setStatus('Menyimpan catatan ke awan...', true);
+
+      const existingEntry = currentEntryId ? entries.find(e => e.id === currentEntryId) : null;
+
+      const entryObj = {
+        id: currentEntryId || Date.now().toString(),
+        title: title || 'Tanpa Tajuk',
+        content: content,
+        mood: selectedMood,
+        date: existingEntry ? existingEntry.date : formatDate(new Date()),
+        isoDate: existingEntry && existingEntry.isoDate ? existingEntry.isoDate : getTodayISO(),
+        images: currentImages.slice(0, MAX_IMAGES),
+        audio: currentAudio,
+        song: currentSong
+      };
+
+      try {
+        const res = await callAppsScript({
+          action: 'saveEntry',
+          email: currentUser.email,
+          entry: entryObj
+        });
+
+        if (res.status === 'success') {
+          entryObj.images = res.images;
+          entryObj.audio = res.audio;
+          currentImages = [...res.images];
+          currentAudio = res.audio;
+
+          if (currentEntryId) {
+            const idx = entries.findIndex(e => e.id === currentEntryId);
+            if (idx !== -1) entries[idx] = entryObj;
+          } else {
+            entries.unshift(entryObj);
+            currentEntryId = entryObj.id;
+            document.getElementById('deleteBtn').style.display = 'flex';
+          }
+          
+          updateStreakUI();
+          renderHeatmap();
+          checkOnThisDay();
+          renderMediaPreviews();
+          renderEntries();
+          setStatus('Disimpan ke awan');
+        }
+      } catch (err) {
+        setStatus('Ralat semasa menyimpan');
+      } finally {
+        saveBtn.disabled = false;
+      }
+    }
+
+    async function deleteEntry() {
+      if (!currentEntryId) return;
+      await performDelete(currentEntryId);
+    }
+
+    async function deleteEntryById(event, id) {
+      event.stopPropagation();
+      await performDelete(id);
+    }
+
+    async function performDelete(id) {
+      if (!confirm('Padam catatan diari ini secara kekal?')) return;
+
+      setStatus('Memadam catatan...', true);
+      try {
+        const res = await callAppsScript({
+          action: 'deleteEntry',
+          email: currentUser.email,
+          id: id
+        });
+
+        if (res.status === 'success') {
+          entries = entries.filter(e => e.id !== id);
+          updateStreakUI();
+          renderHeatmap();
+          checkOnThisDay();
+          
+          if (currentEntryId === id) {
+            if (entries.length > 0) {
+              loadEntry(entries[0].id);
+            } else {
+              createNewEntry();
+            }
+          }
+          renderEntries();
+          setStatus('Catatan dipadam');
+        }
+      } catch (err) {
+        setStatus('Gagal memadam catatan');
+      }
+    }
+  </script>
+</body>
+</html>
