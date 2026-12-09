@@ -2,8 +2,16 @@
 <html lang="ms">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#F9F6F0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Dear Diary">
   <title>Dear Diary — Jurnal Peribadi</title>
+
+  <!-- Ikon Aplikasi Web (PWA) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%235C5248'/%3E%3Cpath d='M68 24C52 28 38 44 32 68L26 76L30 78L36 70C46 68 58 60 66 46L58 44L68 36C70 30 70 26 68 24Z' fill='%23F9F6F0'/%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%235C5248'/%3E%3Cpath d='M68 24C52 28 38 44 32 68L26 76L30 78L36 70C46 68 58 60 66 46L58 44L68 36C70 30 70 26 68 24Z' fill='%23F9F6F0'/%3E%3C/svg%3E">
   
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -50,6 +58,212 @@
     .blob-2 { width: 380px; height: 380px; background: #FFFFFF; bottom: -80px; right: -80px; }
     .blob-3 { width: 300px; height: 300px; background: #E8DFCE; top: 45%; left: 50%; transform: translate(-50%, -50%); }
 
+    /* ================= LIGHTBOX GAMBAR PENUH SKRIN ================= */
+    .lightbox-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(26, 23, 20, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      z-index: 1200;
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .lightbox-close {
+      position: absolute;
+      top: 22px;
+      right: 26px;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #FFFFFF;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+
+    .lightbox-close:hover {
+      background: rgba(255, 255, 255, 0.3);
+      transform: scale(1.06);
+    }
+
+    .lightbox-img {
+      max-width: 92vw;
+      max-height: 80vh;
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+      object-fit: contain;
+    }
+
+    .lightbox-caption {
+      margin-top: 14px;
+      color: rgba(255, 255, 255, 0.85);
+      font-size: 0.85rem;
+      text-align: center;
+    }
+
+    /* ================= MODAL GALERI SEMUA GAMBAR ================= */
+    .gallery-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(58, 53, 48, 0.45);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      z-index: 1050;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .gallery-modal {
+      width: 100%;
+      max-width: 920px;
+      max-height: 86vh;
+      background: var(--bg-cream);
+      border: 1px solid var(--glass-border);
+      border-radius: 28px;
+      box-shadow: 0 24px 60px rgba(58, 53, 48, 0.18);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .gallery-header {
+      padding: 20px 26px;
+      background: rgba(255, 255, 255, 0.72);
+      border-bottom: 1px solid var(--glass-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .gallery-header-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .gallery-header-title h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.7rem;
+      font-weight: 600;
+    }
+
+    .gallery-count-badge {
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 10px;
+      background: rgba(216, 203, 184, 0.4);
+      color: var(--accent-dark);
+    }
+
+    .gallery-body {
+      padding: 22px 26px;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+      gap: 16px;
+    }
+
+    .gallery-body::-webkit-scrollbar { width: 5px; }
+    .gallery-body::-webkit-scrollbar-thumb { background: var(--accent-sand); border-radius: 10px; }
+
+    .gallery-item {
+      background: rgba(255, 255, 255, 0.8);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .gallery-item:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 24px rgba(92, 82, 72, 0.1);
+    }
+
+    .gallery-item-img-wrap {
+      aspect-ratio: 1;
+      width: 100%;
+      overflow: hidden;
+      cursor: zoom-in;
+      background: #EFE6D5;
+    }
+
+    .gallery-item-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.3s ease;
+    }
+
+    .gallery-item-img-wrap:hover img {
+      transform: scale(1.05);
+    }
+
+    .gallery-item-info {
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .gallery-item-text {
+      overflow: hidden;
+    }
+
+    .gallery-item-title {
+      font-size: 0.8rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .gallery-item-date {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .gallery-jump-btn {
+      background: rgba(92, 82, 72, 0.08);
+      border: none;
+      color: var(--accent-dark);
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.15s;
+    }
+
+    .gallery-jump-btn:hover {
+      background: var(--accent-dark);
+      color: #FFFFFF;
+    }
+
     /* ================= OVERLAY KUNCI PIN 4-DIGIT ================= */
     .pin-overlay {
       position: fixed;
@@ -79,12 +293,7 @@
       gap: 18px;
     }
 
-    .pin-dots {
-      display: flex;
-      gap: 14px;
-      margin: 6px 0;
-    }
-
+    .pin-dots { display: flex; gap: 14px; margin: 6px 0; }
     .pin-dot {
       width: 14px;
       height: 14px;
@@ -93,11 +302,7 @@
       background: transparent;
       transition: all 0.2s;
     }
-
-    .pin-dot.filled {
-      background: var(--accent-dark);
-      transform: scale(1.1);
-    }
+    .pin-dot.filled { background: var(--accent-dark); transform: scale(1.1); }
 
     .pin-keypad {
       display: grid;
@@ -122,7 +327,6 @@
       justify-content: center;
       transition: all 0.15s;
     }
-
     .pin-key:hover { background: #FFFFFF; transform: scale(1.04); }
     .pin-key:active { background: var(--accent-sand); }
     .pin-key.empty { visibility: hidden; pointer-events: none; }
@@ -163,12 +367,7 @@
       color: var(--accent-dark);
     }
 
-    .auth-header h1 {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 2.2rem;
-      font-weight: 600;
-    }
-
+    .auth-header h1 { font-family: 'Cormorant Garamond', serif; font-size: 2.2rem; font-weight: 600; }
     .auth-header p { font-size: 0.85rem; color: var(--text-muted); }
 
     .auth-tabs {
@@ -249,49 +448,68 @@
       border: 1px solid var(--glass-border);
       border-radius: 28px;
       box-shadow: var(--shadow-soft);
-      grid-template-columns: 340px 1fr;
+      grid-template-columns: 350px 1fr;
       overflow: hidden;
     }
 
     .sidebar {
       background: rgba(255, 255, 255, 0.45);
       border-right: 1px solid var(--glass-border);
-      padding: 22px 18px;
+      padding: 20px 18px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 11px;
       overflow-y: auto;
     }
 
-    .brand {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
+    .brand { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .brand-title { display: flex; align-items: center; gap: 7px; }
+    .brand-title h1 { font-family: 'Cormorant Garamond', serif; font-size: 1.65rem; font-weight: 600; }
 
-    .brand-title { display: flex; align-items: center; gap: 8px; }
-    .brand-title h1 { font-family: 'Cormorant Garamond', serif; font-size: 1.75rem; font-weight: 600; }
+    .brand-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
 
     .btn-icon-text {
       background: var(--accent-dark);
       color: #FFF;
       border: none;
-      padding: 7px 12px;
+      padding: 7px 11px;
       border-radius: 11px;
-      font-size: 0.78rem;
+      font-size: 0.77rem;
       font-weight: 500;
       cursor: pointer;
       display: flex;
       align-items: center;
       gap: 5px;
+      transition: opacity 0.2s;
     }
+    .btn-icon-text:hover { opacity: 0.92; }
+
+    .btn-gallery {
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--accent-dark);
+      border: 1px solid var(--accent-sand);
+      padding: 7px 10px;
+      border-radius: 11px;
+      font-size: 0.77rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.2s;
+    }
+    .btn-gallery:hover { background: #FFFFFF; transform: translateY(-1px); }
 
     /* ================= SISTEM STREAK & ANIMASI API ================= */
     .streak-card {
       background: rgba(255, 255, 255, 0.75);
       border: 1px solid var(--glass-border);
       border-radius: 16px;
-      padding: 10px 14px;
+      padding: 9px 13px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -300,8 +518,8 @@
     .streak-left { display: flex; align-items: center; gap: 10px; }
 
     .streak-flame {
-      width: 38px;
-      height: 38px;
+      width: 36px;
+      height: 36px;
       border-radius: 12px;
       background: rgba(140, 130, 117, 0.12);
       display: flex;
@@ -311,7 +529,7 @@
       transition: all 0.4s ease;
     }
 
-    .streak-flame .flame-svg { width: 22px; height: 22px; overflow: visible; }
+    .streak-flame .flame-svg { width: 21px; height: 21px; overflow: visible; }
     .streak-flame .flame-outer { fill: #A3988A; transition: fill 0.4s ease; }
     .streak-flame .flame-inner { fill: #CFC6BA; transition: fill 0.4s ease; }
     .streak-flame .flame-spark { opacity: 0; }
@@ -365,11 +583,11 @@
       100% { transform: translateY(-9px) scale(0.2); opacity: 0; }
     }
 
-    .streak-info h4 { font-size: 0.85rem; font-weight: 700; }
-    .streak-info p { font-size: 0.7rem; color: var(--text-muted); }
+    .streak-info h4 { font-size: 0.84rem; font-weight: 700; }
+    .streak-info p { font-size: 0.69rem; color: var(--text-muted); }
 
     .streak-badge {
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       font-weight: 600;
       padding: 4px 8px;
       border-radius: 8px;
@@ -383,34 +601,23 @@
       background: rgba(255, 255, 255, 0.65);
       border: 1px solid var(--glass-border);
       border-radius: 14px;
-      padding: 10px 12px;
+      padding: 9px 12px;
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 6px;
     }
 
     .heatmap-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.72rem;
+      font-size: 0.71rem;
       color: var(--text-muted);
       font-weight: 500;
     }
 
-    .heatmap-grid {
-      display: grid;
-      grid-template-columns: repeat(14, 1fr);
-      gap: 4px;
-    }
-
-    .heatmap-cell {
-      aspect-ratio: 1;
-      border-radius: 4px;
-      background: rgba(140, 130, 117, 0.12);
-      transition: transform 0.15s;
-    }
-
+    .heatmap-grid { display: grid; grid-template-columns: repeat(14, 1fr); gap: 4px; }
+    .heatmap-cell { aspect-ratio: 1; border-radius: 4px; background: rgba(140, 130, 117, 0.12); transition: transform 0.15s; }
     .heatmap-cell:hover { transform: scale(1.25); }
     .heatmap-cell[data-mood="sparkles"] { background: #E9C46A; }
     .heatmap-cell[data-mood="sun"] { background: #F4A261; }
@@ -418,67 +625,44 @@
     .heatmap-cell[data-mood="cloud-rain"] { background: #8E9AAF; }
     .heatmap-cell[data-mood="moon"] { background: #6D6875; }
 
-    /* ================= KENANGAN PADA HARI INI (ON THIS DAY) ================= */
+    /* ================= KENANGAN PADA HARI INI ================= */
     .memory-card {
       display: none;
       background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(239, 230, 213, 0.75));
       border: 1px solid var(--accent-sand);
       border-radius: 14px;
-      padding: 10px 12px;
+      padding: 9px 12px;
       cursor: pointer;
       transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
-
-    .memory-card:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 4px 14px rgba(92, 82, 72, 0.08);
-    }
-
+    .memory-card:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(92, 82, 72, 0.08); }
     .memory-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 0.7rem;
+      font-size: 0.69rem;
       font-weight: 600;
       color: var(--streak-active);
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
+    .memory-label { display: flex; align-items: center; gap: 5px; }
+    .memory-title { font-size: 0.81rem; font-weight: 600; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .memory-sub { font-size: 0.68rem; color: var(--text-muted); margin-top: 2px; }
 
-    .memory-label {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .memory-title {
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--text-main);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .memory-sub {
-      font-size: 0.7rem;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    /* Bar Pengguna + Tetapan PIN + Eksport */
+    /* Bar Pengguna */
     .user-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 7px 12px;
+      padding: 6px 11px;
       background: rgba(255, 255, 255, 0.55);
       border-radius: 12px;
       border: 1px solid var(--glass-border);
-      font-size: 0.78rem;
+      font-size: 0.77rem;
     }
 
     .user-info { display: flex; align-items: center; gap: 7px; font-weight: 500; }
-    .user-actions { display: flex; align-items: center; gap: 4px; }
+    .user-actions { display: flex; align-items: center; gap: 3px; }
     .icon-action-btn {
       background: none;
       border: none;
@@ -506,6 +690,32 @@
       outline: none;
     }
 
+    /* Bar Penapis Tag (#) di Sidebar */
+    .tag-filter-bar {
+      display: none;
+      flex-wrap: wrap;
+      gap: 5px;
+      max-height: 54px;
+      overflow-y: auto;
+    }
+
+    .tag-filter-chip {
+      font-size: 0.69rem;
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.65);
+      border: 1px solid var(--glass-border);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tag-filter-chip:hover { background: #FFF; color: var(--text-main); }
+    .tag-filter-chip.active {
+      background: var(--accent-dark);
+      color: #FFF;
+      border-color: var(--accent-dark);
+    }
+
     .entries-list {
       flex: 1;
       min-height: 110px;
@@ -529,6 +739,10 @@
     }
 
     .entry-card:hover { background: rgba(255, 255, 255, 0.85); }
+    .entry-card.pinned {
+      background: rgba(255, 255, 255, 0.72);
+      border-left: 3px solid var(--streak-active);
+    }
     .entry-card.active {
       background: #FFFFFF;
       border-color: var(--accent-sand);
@@ -543,9 +757,9 @@
       color: var(--text-muted);
     }
 
-    .entry-meta-icons { display: flex; align-items: center; gap: 5px; }
+    .entry-meta-icons { display: flex; align-items: center; gap: 4px; }
 
-    .card-delete-btn {
+    .card-action-btn {
       background: transparent;
       border: none;
       color: var(--text-muted);
@@ -555,7 +769,9 @@
       display: flex;
       align-items: center;
     }
-    .card-delete-btn:hover { background: rgba(184, 93, 93, 0.12); color: var(--danger); }
+    .card-action-btn:hover { background: rgba(92, 82, 72, 0.08); color: var(--text-main); }
+    .card-action-btn.is-pinned { color: var(--streak-active); }
+    .card-action-btn.del:hover { background: rgba(184, 93, 93, 0.12); color: var(--danger); }
 
     .entry-date { font-size: 0.7rem; }
     .entry-title {
@@ -567,19 +783,32 @@
       text-overflow: ellipsis;
     }
     .entry-preview {
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       color: var(--text-muted);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 5px;
+    }
+    .card-tag-badge {
+      font-size: 0.65rem;
+      color: var(--accent-dark);
+      background: rgba(216, 203, 184, 0.35);
+      padding: 1px 6px;
+      border-radius: 6px;
+    }
 
     /* ================= EDITOR AREA ================= */
     .editor-area {
-      padding: 28px 38px;
+      padding: 24px 36px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
       overflow-y: auto;
     }
 
@@ -589,6 +818,7 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 10px;
+      flex-shrink: 0;
     }
 
     .date-badge {
@@ -599,6 +829,25 @@
       color: var(--text-muted);
       font-weight: 500;
     }
+
+    .editor-top-right { display: flex; align-items: center; gap: 8px; }
+
+    .btn-print {
+      background: rgba(255, 255, 255, 0.75);
+      border: 1px solid var(--glass-border);
+      color: var(--text-main);
+      padding: 7px 11px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.2s;
+    }
+    .btn-print:hover { background: #FFFFFF; border-color: var(--accent-sand); }
 
     .mood-selector {
       display: flex;
@@ -621,7 +870,6 @@
     }
     .mood-btn.selected { background: var(--accent-dark); color: #FFFFFF; }
 
-    /* Petikan Refleksi Harian (Daily Prompt) */
     .prompt-banner {
       display: flex;
       align-items: center;
@@ -629,10 +877,11 @@
       gap: 10px;
       background: rgba(255, 255, 255, 0.55);
       border: 1px dashed var(--accent-sand);
-      padding: 9px 14px;
+      padding: 8px 14px;
       border-radius: 14px;
-      font-size: 0.82rem;
+      font-size: 0.81rem;
       color: var(--text-muted);
+      flex-shrink: 0;
     }
 
     .prompt-left { display: flex; align-items: center; gap: 8px; font-style: italic; }
@@ -661,11 +910,56 @@
       border: none;
       outline: none;
       width: 100%;
+      flex-shrink: 0;
+    }
+
+    .tags-editor-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 5px 10px;
+      background: rgba(255, 255, 255, 0.5);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      flex-shrink: 0;
+    }
+
+    .tag-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(92, 82, 72, 0.1);
+      color: var(--accent-dark);
+      font-size: 0.74rem;
+      font-weight: 500;
+      padding: 3px 8px;
+      border-radius: 8px;
+    }
+
+    .tag-pill button {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      padding: 0;
+    }
+
+    .tag-input-field {
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 0.78rem;
+      color: var(--text-main);
+      outline: none;
+      min-width: 160px;
+      flex: 1;
     }
 
     .content-input {
       flex: 1;
-      min-height: 135px;
+      min-height: 75px;
       width: 100%;
       background: transparent;
       border: none;
@@ -677,7 +971,16 @@
       color: var(--text-main);
     }
 
-    /* Bar Alat Media (Gambar Max 3, Suara, Lagu) */
+    /* Pastikan semua bar media & pemain lagu tidak terhimpit */
+    .media-toolbar,
+    .song-input-box,
+    .song-embed-container,
+    .image-grid,
+    .audio-box,
+    .editor-footer {
+      flex-shrink: 0;
+    }
+
     .media-toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -708,16 +1011,15 @@
       color: var(--danger);
     }
 
-    /* Soundtrack Hari Ini (Input & Pemain Embed) */
     .song-input-box {
       display: none;
       align-items: center;
       gap: 8px;
-      background: rgba(255, 255, 255, 0.75);
+      background: rgba(255, 255, 255, 0.78);
       border: 1px solid var(--glass-border);
-      padding: 7px 12px;
+      padding: 6px 10px 6px 12px;
       border-radius: 12px;
-      max-width: 480px;
+      max-width: 540px;
     }
 
     .song-input-box input {
@@ -728,29 +1030,68 @@
       font-size: 0.8rem;
       color: var(--text-main);
       outline: none;
+      min-width: 140px;
+    }
+
+    .btn-upload-mp3 {
+      background: rgba(92, 82, 72, 0.1);
+      color: var(--accent-dark);
+      border: none;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.73rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+    .btn-upload-mp3:hover {
+      background: var(--accent-dark);
+      color: #FFFFFF;
     }
 
     .song-embed-container {
       display: none;
       position: relative;
-      max-width: 460px;
-      border-radius: 14px;
+      width: 100%;
+      max-width: 500px;
+      border-radius: 16px;
       overflow: hidden;
       border: 1px solid var(--glass-border);
-      background: #FFF;
+      background: #282828;
+      box-shadow: 0 6px 18px rgba(92, 82, 72, 0.1);
     }
 
     .song-embed-container iframe {
       width: 100%;
-      height: 80px;
+      height: 152px;
       border: none;
       display: block;
     }
 
-    /* Grid Gambar Maksimum 3 Keping */
+    .song-embed-container audio {
+      width: 100%;
+      height: 44px;
+      display: block;
+      background: #F9F6F0;
+    }
+
+    .song-hint {
+      font-size: 0.69rem;
+      color: var(--text-muted);
+      padding: 6px 12px;
+      background: rgba(249, 246, 240, 0.96);
+      border-top: 1px solid rgba(216, 203, 184, 0.4);
+    }
+
+    /* Grid Gambar dalam Editor (Klik untuk Besarkan) */
     .image-grid {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 130px));
+      grid-template-columns: repeat(3, minmax(0, 120px));
       gap: 12px;
     }
 
@@ -762,8 +1103,11 @@
       border: 1px solid var(--glass-border);
       background: #FFF;
       box-shadow: 0 4px 12px rgba(92, 82, 72, 0.05);
+      cursor: zoom-in;
+      transition: transform 0.2s ease;
     }
 
+    .image-thumb:hover { transform: scale(1.03); }
     .image-thumb img { width: 100%; height: 100%; object-fit: cover; }
 
     .remove-media-btn {
@@ -780,20 +1124,21 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      z-index: 2;
     }
 
     .audio-box {
       display: flex;
       align-items: center;
-      gap: 12px;
-      background: rgba(255, 255, 255, 0.75);
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.82);
       border: 1px solid var(--glass-border);
       padding: 8px 14px;
       border-radius: 14px;
-      max-width: 420px;
+      max-width: 460px;
     }
 
-    .audio-box audio { height: 32px; flex: 1; }
+    .audio-box audio { height: 34px; flex: 1; }
 
     .editor-footer {
       display: flex;
@@ -834,13 +1179,48 @@
       gap: 6px;
     }
 
+    .print-only-header { display: none; }
+
     .spin { animation: spin 1s linear infinite; }
     @keyframes spin { 100% { transform: rotate(360deg); } }
 
     @media (max-width: 768px) {
       .diary-container { grid-template-columns: 1fr; height: auto; min-height: 92vh; }
-      .sidebar { border-right: none; border-bottom: 1px solid var(--glass-border); max-height: 430px; }
+      .sidebar { border-right: none; border-bottom: 1px solid var(--glass-border); max-height: 450px; }
       .editor-area { padding: 20px; }
+      .gallery-body { grid-template-columns: repeat(2, 1fr); gap: 12px; padding: 16px; }
+    }
+
+    /* ================= GAYA CETAKAN / SIMPAN PDF (@MEDIA PRINT) ================= */
+    @media print {
+      @page { margin: 18mm 20mm; size: A4 portrait; }
+      body { background: #FFFFFF !important; color: #1F1D1B !important; padding: 0 !important; display: block !important; }
+      .blob, .pin-overlay, .auth-container, .sidebar, .mood-selector, .btn-print, .prompt-banner,
+      .media-toolbar, .song-input-box, .song-embed-container, .audio-box, .remove-media-btn,
+      .tag-pill button, .tag-input-field, .editor-footer, .lightbox-overlay, .gallery-overlay {
+        display: none !important;
+      }
+      .diary-container {
+        display: block !important; width: 100% !important; max-width: 100% !important;
+        height: auto !important; min-height: auto !important; background: #FFFFFF !important;
+        border: none !important; box-shadow: none !important; border-radius: 0 !important; overflow: visible !important;
+      }
+      .editor-area { padding: 0 !important; overflow: visible !important; gap: 16px !important; }
+      .print-only-header {
+        display: flex !important; justify-content: space-between; align-items: baseline;
+        border-bottom: 1.5px solid #D8CBB8; padding-bottom: 8px; margin-bottom: 6px;
+        font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; color: #8C8275;
+      }
+      .date-badge { font-size: 0.95rem !important; color: #5C5248 !important; }
+      .title-input { font-size: 2.4rem !important; color: #1F1D1B !important; margin-top: 4px; }
+      .tags-editor-row { background: transparent !important; border: none !important; padding: 0 !important; }
+      .tag-pill { background: #F4EFE6 !important; border: 1px solid #D8CBB8 !important; padding: 3px 9px !important; }
+      .content-input {
+        height: auto !important; min-height: auto !important; font-size: 1.05rem !important;
+        line-height: 1.9 !important; color: #1F1D1B !important; overflow: visible !important; white-space: pre-wrap !important;
+      }
+      .image-grid { grid-template-columns: repeat(3, 1fr) !important; gap: 14px !important; margin-top: 14px; page-break-inside: avoid; }
+      .image-thumb { border: 1px solid #E5DDD0 !important; box-shadow: none !important; border-radius: 10px !important; }
     }
   </style>
 </head>
@@ -849,6 +1229,32 @@
   <div class="blob blob-1"></div>
   <div class="blob blob-2"></div>
   <div class="blob blob-3"></div>
+
+  <!-- ================= LIGHTBOX GAMBAR PENUH SKRIN ================= -->
+  <div class="lightbox-overlay" id="lightboxOverlay" onclick="closeLightbox(event)">
+    <button class="lightbox-close" onclick="forceCloseLightbox()" title="Tutup">
+      <i data-lucide="x" style="width: 22px; height: 22px;"></i>
+    </button>
+    <img class="lightbox-img" id="lightboxImg" src="" alt="Paparan Penuh">
+    <div class="lightbox-caption" id="lightboxCaption"></div>
+  </div>
+
+  <!-- ================= MODAL GALERI SEMUA GAMBAR ================= -->
+  <div class="gallery-overlay" id="galleryOverlay" onclick="closeGalleryModal(event)">
+    <div class="gallery-modal">
+      <div class="gallery-header">
+        <div class="gallery-header-title">
+          <i data-lucide="images" style="width: 22px; height: 22px; color: var(--accent-dark);"></i>
+          <h2>Galeri Kenangan</h2>
+          <span class="gallery-count-badge" id="galleryTotalBadge">0 Gambar</span>
+        </div>
+        <button class="icon-action-btn" onclick="forceCloseGallery()" title="Tutup Galeri" style="padding: 6px;">
+          <i data-lucide="x" style="width: 20px; height: 20px;"></i>
+        </button>
+      </div>
+      <div class="gallery-body" id="galleryGridBody"></div>
+    </div>
+  </div>
 
   <!-- ================= OVERLAY KUNCI PIN 4-DIGIT ================= -->
   <div class="pin-overlay" id="pinOverlay">
@@ -949,16 +1355,22 @@
     <aside class="sidebar">
       <div class="brand">
         <div class="brand-title">
-          <i data-lucide="book-open" style="width: 20px; height: 20px; color: var(--accent-dark);"></i>
+          <i data-lucide="book-open" style="width: 19px; height: 19px; color: var(--accent-dark);"></i>
           <h1>Dear Diary.</h1>
         </div>
-        <button class="btn-icon-text" onclick="createNewEntry()">
-          <i data-lucide="plus" style="width: 14px; height: 14px;"></i>
-          <span>Baharu</span>
-        </button>
+        <div class="brand-actions">
+          <button class="btn-icon-text" onclick="createNewEntry()" title="Tulis catatan baharu">
+            <i data-lucide="plus" style="width: 14px; height: 14px;"></i>
+            <span>Baharu</span>
+          </button>
+          <button class="btn-gallery" onclick="openGalleryModal()" title="Lihat semua gambar kenangan">
+            <i data-lucide="images" style="width: 14px; height: 14px;"></i>
+            <span>Galeri</span>
+          </button>
+        </div>
       </div>
 
-      <!-- Sistem Streak dengan Animasi Api -->
+      <!-- Sistem Streak dari Google Sheets -->
       <div class="streak-card">
         <div class="streak-left">
           <div class="streak-flame" id="streakFlame">
@@ -997,7 +1409,7 @@
         <div class="heatmap-grid" id="heatmapGrid"></div>
       </div>
 
-      <!-- 2. Kenangan Pada Hari Ini (On This Day) -->
+      <!-- Kenangan Pada Hari Ini -->
       <div class="memory-card" id="memoryCard" onclick="openMemoryEntry()">
         <div class="memory-header">
           <div class="memory-label">
@@ -1010,13 +1422,16 @@
         <div class="memory-sub" id="memorySub">Klik untuk baca semula catatan ini</div>
       </div>
 
-      <!-- Bar Pengguna + Tetapan PIN + Eksport Jurnal -->
+      <!-- Bar Pengguna + Pasang PWA + Eksport + PIN -->
       <div class="user-bar">
         <div class="user-info">
           <i data-lucide="user-check" style="width: 14px; height: 14px; color: var(--text-muted);"></i>
           <span id="displayUserName">Pengguna</span>
         </div>
         <div class="user-actions">
+          <button class="icon-action-btn" id="installPwaBtn" onclick="installPWA()" style="display: none;" title="Pasang Sebagai Aplikasi Telefon">
+            <i data-lucide="smartphone" style="width: 14px; height: 14px; color: var(--streak-active);"></i>
+          </button>
           <button class="icon-action-btn" onclick="exportDiaryTxt()" title="Muat Turun Arkib Jurnal (.txt)">
             <i data-lucide="download" style="width: 14px; height: 14px;"></i>
           </button>
@@ -1031,39 +1446,55 @@
 
       <div class="search-box">
         <i data-lucide="search"></i>
-        <input type="text" id="searchInput" placeholder="Cari kenangan..." oninput="renderEntries()">
+        <input type="text" id="searchInput" placeholder="Cari tajuk, teks atau #tag..." oninput="renderEntries()">
       </div>
+
+      <!-- Bar Penapis Tag (#) -->
+      <div class="tag-filter-bar" id="tagFilterBar"></div>
 
       <div class="entries-list" id="entriesList"></div>
     </aside>
 
     <main class="editor-area">
+      <!-- Kepala Halaman Khas Semasa Cetakan PDF -->
+      <div class="print-only-header">
+        <span>Dear Diary.</span>
+        <span id="printAuthorInfo">Jurnal Peribadi</span>
+      </div>
+
       <div class="editor-top">
         <div class="date-badge">
           <i data-lucide="calendar" style="width: 16px; height: 16px;"></i>
-          <span id="displayDate">Selasa, 8 Disember 2026</span>
+          <span id="displayDate">Rabu, 9 Disember 2026</span>
         </div>
         
-        <div class="mood-selector">
-          <button class="mood-btn selected" data-mood="sparkles" onclick="selectMood('sparkles')" title="Inspirasi">
-            <i data-lucide="sparkles" style="width: 16px; height: 16px;"></i>
+        <div class="editor-top-right">
+          <button type="button" class="btn-print" onclick="printCurrentDiary()" title="Cetak atau Simpan Catatan Ini Sebagai PDF">
+            <i data-lucide="printer" style="width: 14px; height: 14px;"></i>
+            <span>PDF</span>
           </button>
-          <button class="mood-btn" data-mood="sun" onclick="selectMood('sun')" title="Ceria">
-            <i data-lucide="sun" style="width: 16px; height: 16px;"></i>
-          </button>
-          <button class="mood-btn" data-mood="coffee" onclick="selectMood('coffee')" title="Tenang">
-            <i data-lucide="coffee" style="width: 16px; height: 16px;"></i>
-          </button>
-          <button class="mood-btn" data-mood="cloud-rain" onclick="selectMood('cloud-rain')" title="Mendung">
-            <i data-lucide="cloud-rain" style="width: 16px; height: 16px;"></i>
-          </button>
-          <button class="mood-btn" data-mood="moon" onclick="selectMood('moon')" title="Refleksi">
-            <i data-lucide="moon" style="width: 16px; height: 16px;"></i>
-          </button>
+
+          <div class="mood-selector">
+            <button class="mood-btn selected" data-mood="sparkles" onclick="selectMood('sparkles')" title="Inspirasi">
+              <i data-lucide="sparkles" style="width: 16px; height: 16px;"></i>
+            </button>
+            <button class="mood-btn" data-mood="sun" onclick="selectMood('sun')" title="Ceria">
+              <i data-lucide="sun" style="width: 16px; height: 16px;"></i>
+            </button>
+            <button class="mood-btn" data-mood="coffee" onclick="selectMood('coffee')" title="Tenang">
+              <i data-lucide="coffee" style="width: 16px; height: 16px;"></i>
+            </button>
+            <button class="mood-btn" data-mood="cloud-rain" onclick="selectMood('cloud-rain')" title="Mendung">
+              <i data-lucide="cloud-rain" style="width: 16px; height: 16px;"></i>
+            </button>
+            <button class="mood-btn" data-mood="moon" onclick="selectMood('moon')" title="Refleksi">
+              <i data-lucide="moon" style="width: 16px; height: 16px;"></i>
+            </button>
+          </div>
         </div>
       </div>
 
-      <!-- Petikan Refleksi Harian (Daily Prompt) -->
+      <!-- Petikan Refleksi Harian -->
       <div class="prompt-banner">
         <div class="prompt-left">
           <i data-lucide="quote" style="width: 14px; height: 14px; flex-shrink: 0;"></i>
@@ -1081,10 +1512,17 @@
       </div>
 
       <input type="text" class="title-input" id="entryTitle" placeholder="Tajuk hari ini...">
-      
-      <textarea class="content-input" id="entryContent" placeholder="Tulis apa sahaja yang bermain di fikiranmu hari ini..."></textarea>
 
-      <!-- Bar Alat Media (Gambar Max 3, Suara, Lagu) -->
+      <!-- Ruang Label / Tag Tersuai (#) -->
+      <div class="tags-editor-row">
+        <i data-lucide="hash" style="width: 13px; height: 13px; color: var(--text-muted);"></i>
+        <div id="activeTagsContainer" style="display: flex; flex-wrap: wrap; gap: 5px;"></div>
+        <input type="text" class="tag-input-field" id="tagInputField" placeholder="Tambah tag (cth: keluarga, travel) & tekan Enter..." onkeydown="handleTagKeydown(event)">
+      </div>
+      
+      <textarea class="content-input" id="entryContent" placeholder="Tulis apa sahaja yang bermain di fikiranmu hari ini... (Anda juga boleh tulis #tag terus dalam cerita)"></textarea>
+
+      <!-- Bar Alat Media (Gambar Max 3, Suara, Lagu / MP3) -->
       <div class="media-toolbar">
         <input type="file" id="imageInput" accept="image/*" multiple style="display: none;" onchange="handleImageUpload(event)">
         <button type="button" class="btn-media" onclick="document.getElementById('imageInput').click()">
@@ -1099,31 +1537,40 @@
 
         <button type="button" class="btn-media" onclick="toggleSongBox()">
           <i data-lucide="music" style="width: 15px; height: 15px;"></i>
-          <span>Soundtrack</span>
+          <span>Soundtrack / MP3</span>
         </button>
       </div>
 
-      <!-- Input & Pemain Soundtrack Hari Ini (Spotify / YouTube) -->
+      <!-- Input & Butang Upload MP3 untuk Soundtrack Hari Ini -->
       <div class="song-input-box" id="songInputBox">
-        <i data-lucide="link" style="width: 14px; height: 14px; color: var(--text-muted);"></i>
-        <input type="text" id="songUrlInput" placeholder="Tampal pautan lagu Spotify atau YouTube..." oninput="updateSongPreview(this.value)">
-        <button type="button" class="card-delete-btn" onclick="clearSong()" title="Buang Lagu">
+        <i data-lucide="link" style="width: 14px; height: 14px; color: var(--text-muted); flex-shrink: 0;"></i>
+        <input type="text" id="songUrlInput" placeholder="Tampal pautan Spotify / YouTube atau muat naik MP3..." oninput="updateSongPreview(this.value)">
+        
+        <input type="file" id="mp3FileInput" accept="audio/mp3,audio/mpeg,audio/wav,audio/ogg,audio/m4a" style="display: none;" onchange="handleMp3Upload(event)">
+        <button type="button" class="btn-upload-mp3" onclick="document.getElementById('mp3FileInput').click()" title="Muat naik fail lagu MP3 dari peranti (Max 4MB)">
+          <i data-lucide="upload" style="width: 12px; height: 12px;"></i>
+          <span>Upload MP3</span>
+        </button>
+
+        <button type="button" class="card-action-btn" onclick="clearSong()" title="Buang Lagu">
           <i data-lucide="x" style="width: 15px; height: 15px;"></i>
         </button>
       </div>
 
       <div class="song-embed-container" id="songEmbedContainer">
         <iframe id="songIframe" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+        <audio id="songDirectAudio" controls style="display: none;"></audio>
+        <div class="song-hint" id="songHintText"></div>
       </div>
 
-      <!-- Pratonton Gambar (Maksimum 3 Keping) -->
+      <!-- Pratonton Gambar (Klik pada gambar untuk membesarkan penuh skrin) -->
       <div class="image-grid" id="imageGrid"></div>
 
-      <!-- Pemain Rakaman Suara -->
+      <!-- Pemain Rakaman Suara / Fail MP3 -->
       <div class="audio-box" id="audioBox" style="display: none;">
-        <i data-lucide="volume-2" style="width: 18px; height: 18px; color: var(--accent-dark);"></i>
+        <i data-lucide="disc-3" style="width: 18px; height: 18px; color: var(--accent-dark); flex-shrink: 0;"></i>
         <audio id="audioPlayer" controls></audio>
-        <button type="button" class="card-delete-btn" onclick="removeAudio()" title="Padam Rakaman">
+        <button type="button" class="card-action-btn" onclick="removeAudio()" title="Padam Audio">
           <i data-lucide="x" style="width: 16px; height: 16px;"></i>
         </button>
       </div>
@@ -1146,8 +1593,9 @@
 
   <script>
     // GANTIKAN DENGAN URL WEB APP APPS SCRIPT ANDA
-    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzo9Az1wyOmjAv2uiKm5ihdV5YTLhWfC3bllhITqW5SWaFPQqBGOVrmXrscHNMWA2kKbQ/exec';
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwXCC3t7fj4RNN8SrgY_Peu4lQccttKFcV3i_UIibR97VnhdkjMeOzZF0QNV7mZCmzR/exec';
     const MAX_IMAGES = 3;
+    const MAX_MP3_MB = 4;
 
     let authMode = 'login';
     let currentUser = JSON.parse(localStorage.getItem('dear_diary_user')) || null;
@@ -1156,20 +1604,22 @@
     let selectedMood = 'sparkles';
     let memoryEntryId = null;
     
-    // State Media & Lagu
+    // State Media, Lagu & Tag
     let currentImages = [];
     let currentAudio = '';
     let currentSong = '';
+    let currentTags = [];
+    let activeFilterTag = '';
     let mediaRecorder = null;
     let audioChunks = [];
     let recordTimer = null;
     let recordSeconds = 0;
 
-    // State PIN 4-Digit
+    // State PIN 4-Digit & PWA
     let pinMode = 'unlock';
     let pinBuffer = '';
+    let deferredPrompt = null;
 
-    // Senarai Petikan Refleksi Harian
     const DAILY_PROMPTS = [
       "Apa satu perkara kecil yang membuatkan awak tersenyum hari ini?",
       "Jika hari ini adalah sebuah bab dalam buku, apakah tajuk yang paling sesuai?",
@@ -1183,13 +1633,167 @@
 
     lucide.createIcons();
 
+    /* ================= LIGHTBOX GAMBAR PENUH SKRIN ================= */
+    function openLightbox(src, caption = '') {
+      document.getElementById('lightboxImg').src = src;
+      document.getElementById('lightboxCaption').textContent = caption;
+      document.getElementById('lightboxOverlay').style.display = 'flex';
+    }
+
+    function closeLightbox(event) {
+      if (event.target.id === 'lightboxOverlay') {
+        forceCloseLightbox();
+      }
+    }
+
+    function forceCloseLightbox() {
+      document.getElementById('lightboxOverlay').style.display = 'none';
+      document.getElementById('lightboxImg').src = '';
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        forceCloseLightbox();
+        forceCloseGallery();
+      }
+    });
+
+    /* ================= GALERI SEMUA GAMBAR KENANGAN ================= */
+    function openGalleryModal() {
+      const grid = document.getElementById('galleryGridBody');
+      const badge = document.getElementById('galleryTotalBadge');
+      grid.innerHTML = '';
+
+      const allPhotos = [];
+      entries.forEach(entry => {
+        if (Array.isArray(entry.images) && entry.images.length > 0) {
+          entry.images.forEach(imgSrc => {
+            allPhotos.push({
+              src: imgSrc,
+              entryId: entry.id,
+              title: entry.title || 'Tanpa Tajuk',
+              date: entry.date
+            });
+          });
+        }
+      });
+
+      badge.textContent = `${allPhotos.length} Gambar`;
+
+      if (allPhotos.length === 0) {
+        grid.innerHTML = `
+          <div style="grid-column: 1 / -1; text-align: center; padding: 48px 20px; color: var(--text-muted);">
+            <i data-lucide="image-off" style="width: 36px; height: 36px; margin-bottom: 10px; opacity: 0.6;"></i>
+            <p style="font-size: 0.9rem;">Belum ada gambar disimpan dalam mana-mana catatan.</p>
+          </div>
+        `;
+      } else {
+        allPhotos.forEach(photo => {
+          const item = document.createElement('div');
+          item.className = 'gallery-item';
+
+          const imgWrap = document.createElement('div');
+          imgWrap.className = 'gallery-item-img-wrap';
+          imgWrap.onclick = () => openLightbox(photo.src, `${photo.title} • ${photo.date}`);
+          imgWrap.innerHTML = `<img src="${photo.src}" alt="Kenangan" loading="lazy">`;
+
+          const info = document.createElement('div');
+          info.className = 'gallery-item-info';
+          info.innerHTML = `
+            <div class="gallery-item-text">
+              <div class="gallery-item-title">${photo.title}</div>
+              <div class="gallery-item-date">${photo.date}</div>
+            </div>
+            <button class="gallery-jump-btn" onclick="jumpToEntryFromGallery('${photo.entryId}')" title="Buka catatan ini">
+              <i data-lucide="arrow-up-right" style="width: 14px; height: 14px;"></i>
+            </button>
+          `;
+
+          item.appendChild(imgWrap);
+          item.appendChild(info);
+          grid.appendChild(item);
+        });
+      }
+
+      document.getElementById('galleryOverlay').style.display = 'flex';
+      lucide.createIcons();
+    }
+
+    function closeGalleryModal(event) {
+      if (event.target.id === 'galleryOverlay') {
+        forceCloseGallery();
+      }
+    }
+
+    function forceCloseGallery() {
+      document.getElementById('galleryOverlay').style.display = 'none';
+    }
+
+    function jumpToEntryFromGallery(entryId) {
+      forceCloseGallery();
+      loadEntry(entryId);
+    }
+
+    /* ================= KEMASAN APLIKASI WEB (PWA MANIFEST DINAMIK) ================= */
+    (function setupPWA() {
+      const iconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%235C5248'/%3E%3Cpath d='M68 24C52 28 38 44 32 68L26 76L30 78L36 70C46 68 58 60 66 46L58 44L68 36C70 30 70 26 68 24Z' fill='%23F9F6F0'/%3E%3C/svg%3E";
+      const manifest = {
+        name: "Dear Diary — Jurnal Peribadi",
+        short_name: "Dear Diary",
+        start_url: window.location.href,
+        display: "standalone",
+        background_color: "#F9F6F0",
+        theme_color: "#F9F6F0",
+        icons: [
+          { src: iconSvg, sizes: "192x192", type: "image/svg+xml" },
+          { src: iconSvg, sizes: "512x512", type: "image/svg+xml" }
+        ]
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+      const link = document.createElement('link');
+      link.rel = 'manifest';
+      link.href = URL.createObjectURL(blob);
+      document.head.appendChild(link);
+    })();
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      const btn = document.getElementById('installPwaBtn');
+      if (btn) btn.style.display = 'flex';
+    });
+
+    async function installPWA() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === 'accepted') {
+        document.getElementById('installPwaBtn').style.display = 'none';
+      }
+      deferredPrompt = null;
+    }
+
+    /* ================= TARIKH & HELPER ================= */
     function formatDate(dateObj) {
       const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
       return dateObj.toLocaleDateString('ms-MY', options);
     }
 
+    function toLocalISO(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
     function getTodayISO() {
-      return new Date().toISOString().split('T')[0];
+      return toLocalISO(new Date());
+    }
+
+    function getYesterdayISO() {
+      const d = new Date();
+      d.setDate(d.getDate() - 1);
+      return toLocalISO(d);
     }
 
     window.onload = () => {
@@ -1203,16 +1807,172 @@
       }
     };
 
-    /* ================= 2. KENANGAN PADA HARI INI (ON THIS DAY) ================= */
+    /* ================= CETAK / SIMPAN PDF CANTIK ================= */
+    function printCurrentDiary() {
+      const textarea = document.getElementById('entryContent');
+      document.getElementById('printAuthorInfo').textContent = `Catatan oleh ${currentUser ? currentUser.name : 'Penulis'}`;
+      
+      const originalHeight = textarea.style.height;
+      textarea.style.height = textarea.scrollHeight + 'px';
+      
+      window.print();
+      
+      setTimeout(() => {
+        textarea.style.height = originalHeight;
+      }, 300);
+    }
+
+    /* ================= PENGURUSAN TAG / LABEL (#) ================= */
+    function normalizeTag(raw) {
+      return raw.trim().replace(/^#+/, '').toLowerCase().replace(/[^a-z0-9_-]/g, '');
+    }
+
+    function handleTagKeydown(e) {
+      if (e.key === 'Enter' || e.key === ',') {
+        e.preventDefault();
+        const input = e.target;
+        const clean = normalizeTag(input.value);
+        if (clean && !currentTags.includes(clean)) {
+          currentTags.push(clean);
+          renderEditorTags();
+        }
+        input.value = '';
+      }
+    }
+
+    function removeEditorTag(tag) {
+      currentTags = currentTags.filter(t => t !== tag);
+      renderEditorTags();
+    }
+
+    function renderEditorTags() {
+      const container = document.getElementById('activeTagsContainer');
+      container.innerHTML = '';
+      currentTags.forEach(tag => {
+        const span = document.createElement('span');
+        span.className = 'tag-pill';
+        span.innerHTML = `
+          <span>#${tag}</span>
+          <button type="button" onclick="removeEditorTag('${tag}')" title="Buang tag">
+            <i data-lucide="x" style="width: 11px; height: 11px;"></i>
+          </button>
+        `;
+        container.appendChild(span);
+      });
+      lucide.createIcons();
+    }
+
+    function renderTagFilterBar() {
+      const bar = document.getElementById('tagFilterBar');
+      const allTags = new Set();
+      entries.forEach(e => {
+        if (Array.isArray(e.tags)) {
+          e.tags.forEach(t => allTags.add(t));
+        }
+      });
+
+      if (allTags.size === 0) {
+        bar.style.display = 'none';
+        activeFilterTag = '';
+        return;
+      }
+
+      bar.style.display = 'flex';
+      bar.innerHTML = '';
+
+      const allChip = document.createElement('button');
+      allChip.className = `tag-filter-chip ${activeFilterTag === '' ? 'active' : ''}`;
+      allChip.textContent = 'Semua';
+      allChip.onclick = () => { activeFilterTag = ''; renderTagFilterBar(); renderEntries(); };
+      bar.appendChild(allChip);
+
+      allTags.forEach(tag => {
+        const chip = document.createElement('button');
+        chip.className = `tag-filter-chip ${activeFilterTag === tag ? 'active' : ''}`;
+        chip.textContent = `#${tag}`;
+        chip.onclick = () => {
+          activeFilterTag = (activeFilterTag === tag) ? '' : tag;
+          renderTagFilterBar();
+          renderEntries();
+        };
+        bar.appendChild(chip);
+      });
+    }
+
+    /* ================= PIN CATATAN PENTING (PINNED ENTRIES) ================= */
+    async function toggleEntryPin(event, id) {
+      event.stopPropagation();
+      const entry = entries.find(e => e.id === id);
+      if (!entry) return;
+
+      const newPinnedState = !entry.pinned;
+      entry.pinned = newPinnedState;
+      renderEntries();
+      setStatus(newPinnedState ? 'Catatan dipin ke atas' : 'Pin catatan ditanggalkan');
+
+      try {
+        await callAppsScript({
+          action: 'toggleEntryPin',
+          email: currentUser.email,
+          id: id,
+          pinned: newPinnedState
+        });
+      } catch (err) {
+        entry.pinned = !newPinnedState;
+        renderEntries();
+        setStatus('Gagal mengemas kini pin');
+      }
+    }
+
+    /* ================= PAPARAN STREAK DARI TAB USERS ================= */
+    function renderStreakFromUser() {
+      const today = getTodayISO();
+      const yesterday = getYesterdayISO();
+      const savedStreak = Number(currentUser.streak) || 0;
+      const lastDate = (currentUser.lastStreakDate || '').slice(0, 10);
+
+      let displayStreak = 0;
+      let isDoneToday = false;
+
+      if (lastDate === today) {
+        displayStreak = savedStreak > 0 ? savedStreak : 1;
+        isDoneToday = true;
+      } else if (lastDate === yesterday) {
+        displayStreak = savedStreak;
+        isDoneToday = false;
+      } else {
+        displayStreak = 0;
+        isDoneToday = false;
+      }
+
+      const flameEl = document.getElementById('streakFlame');
+      const countEl = document.getElementById('streakCountText');
+      const subEl = document.getElementById('streakSubText');
+      const badgeEl = document.getElementById('streakBadge');
+
+      countEl.textContent = `${displayStreak} Hari Streak`;
+      if (isDoneToday) {
+        flameEl.classList.add('active');
+        subEl.textContent = 'Catatan hari ini selesai';
+        badgeEl.textContent = 'Aktif';
+        badgeEl.classList.add('done');
+      } else {
+        flameEl.classList.remove('active');
+        subEl.textContent = displayStreak > 0 ? 'Tulis hari ini untuk kekalkan!' : 'Tulis hari ini untuk mula';
+        badgeEl.textContent = 'Belum';
+        badgeEl.classList.remove('done');
+      }
+    }
+
+    /* ================= KENANGAN PADA HARI INI (ON THIS DAY) ================= */
     function checkOnThisDay() {
-      const todayISO = getTodayISO(); // YYYY-MM-DD
+      const todayISO = getTodayISO();
       const [todayYear, todayMonth, todayDay] = todayISO.split('-');
       const card = document.getElementById('memoryCard');
 
-      // Cari catatan pada tarikh sama tahun lepas, atau tarikh hari bulan sama pada bulan lepas
       const pastMemories = entries.filter(e => {
         if (!e.isoDate || e.isoDate === todayISO) return false;
-        const [y, m, d] = e.isoDate.split('-');
+        const [y, m, d] = e.isoDate.slice(0, 10).split('-');
         const isSameDayYearly = (m === todayMonth && d === todayDay && y !== todayYear);
         const isSameDayMonthly = (d === todayDay && m !== todayMonth);
         return isSameDayYearly || isSameDayMonthly;
@@ -1221,7 +1981,7 @@
       if (pastMemories.length > 0) {
         const mem = pastMemories[0];
         memoryEntryId = mem.id;
-        const [y, m] = mem.isoDate.split('-');
+        const [y, m] = mem.isoDate.slice(0, 10).split('-');
         
         let timeText = '';
         if (y !== todayYear) {
@@ -1243,12 +2003,10 @@
     }
 
     function openMemoryEntry() {
-      if (memoryEntryId) {
-        loadEntry(memoryEntryId);
-      }
+      if (memoryEntryId) loadEntry(memoryEntryId);
     }
 
-    /* ================= 4. MUAT TURUN / EKSPORT JURNAL (.TXT) ================= */
+    /* ================= MUAT TURUN / EKSPORT JURNAL (.TXT) ================= */
     function exportDiaryTxt() {
       if (entries.length === 0) {
         setStatus('Tiada catatan untuk dimuat turun');
@@ -1259,16 +2017,18 @@
       output += `DEAR DIARY — ARKIB JURNAL PERIBADI\n`;
       output += `Pemilik: ${currentUser.name} (${currentUser.email})\n`;
       output += `Tarikh Eksport: ${formatDate(new Date())}\n`;
+      output += `Streak Semasa: ${currentUser.streak || 0} hari\n`;
       output += `Jumlah Catatan: ${entries.length}\n`;
       output += `=========================================\n\n`;
 
       entries.forEach((entry, idx) => {
-        output += `[${idx + 1}] ${entry.date}\n`;
+        output += `[${idx + 1}] ${entry.date} ${entry.pinned ? '[PINNED]' : ''}\n`;
         output += `Tajuk: ${entry.title || 'Tanpa Tajuk'}\n`;
         output += `Mood: ${entry.mood || '-'}\n`;
+        if (entry.tags && entry.tags.length > 0) output += `Tag: ${entry.tags.map(t => '#' + t).join(', ')}\n`;
         if (entry.song) output += `Soundtrack: ${entry.song}\n`;
         if (entry.images && entry.images.length > 0) output += `Lampiran Gambar: ${entry.images.length} keping\n`;
-        if (entry.audio) output += `Rakaman Suara: Disertakan dalam awan\n`;
+        if (entry.audio) output += `Rakaman Suara / MP3: Disertakan dalam awan\n`;
         output += `-----------------------------------------\n`;
         output += `${entry.content || '(Tiada kandungan teks)'}\n`;
         output += `\n=========================================\n\n`;
@@ -1323,10 +2083,7 @@
       if (pinBuffer.length >= 4) return;
       pinBuffer += digit;
       updatePinDots();
-
-      if (pinBuffer.length === 4) {
-        setTimeout(handlePinComplete, 180);
-      }
+      if (pinBuffer.length === 4) setTimeout(handlePinComplete, 180);
     }
 
     function backspacePin() {
@@ -1336,9 +2093,7 @@
 
     function updatePinDots() {
       const dots = document.querySelectorAll('#pinDots .pin-dot');
-      dots.forEach((dot, idx) => {
-        dot.classList.toggle('filled', idx < pinBuffer.length);
-      });
+      dots.forEach((dot, idx) => dot.classList.toggle('filled', idx < pinBuffer.length));
     }
 
     async function handlePinComplete() {
@@ -1466,6 +2221,7 @@
       document.getElementById('diarySection').style.display = 'grid';
       document.getElementById('displayUserName').textContent = currentUser.name;
       updatePinIconState();
+      renderStreakFromUser();
       
       setStatus('Menyelaraskan catatan...', true);
 
@@ -1473,12 +2229,20 @@
         const res = await callAppsScript({ action: 'getEntries', email: currentUser.email });
         if (res.status === 'success') {
           entries = res.entries;
-          updateStreakUI();
+          if (res.streakInfo) {
+            currentUser.streak = res.streakInfo.streak;
+            currentUser.lastStreakDate = res.streakInfo.lastStreakDate;
+            localStorage.setItem('dear_diary_user', JSON.stringify(currentUser));
+          }
+          renderStreakFromUser();
           renderHeatmap();
           checkOnThisDay();
+          renderTagFilterBar();
           renderEntries();
-          if (entries.length > 0) {
-            loadEntry(entries[0].id);
+
+          const sorted = getSortedFilteredEntries();
+          if (sorted.length > 0) {
+            loadEntry(sorted[0].id);
           } else {
             createNewEntry();
           }
@@ -1499,52 +2263,7 @@
       document.getElementById('authPassword').value = '';
     }
 
-    /* ================= STREAK & MOOD HEATMAP ================= */
-    function updateStreakUI() {
-      const uniqueDates = [...new Set(entries.map(e => e.isoDate).filter(Boolean))].sort().reverse();
-      const today = getTodayISO();
-      
-      const yesterdayObj = new Date();
-      yesterdayObj.setDate(yesterdayObj.getDate() - 1);
-      const yesterday = yesterdayObj.toISOString().split('T')[0];
-
-      const hasWrittenToday = uniqueDates.includes(today);
-      let streak = 0;
-
-      if (uniqueDates.length > 0) {
-        let checkDate = hasWrittenToday ? new Date(today) : (uniqueDates[0] === yesterday ? new Date(yesterday) : null);
-        if (checkDate) {
-          while (true) {
-            const iso = checkDate.toISOString().split('T')[0];
-            if (uniqueDates.includes(iso)) {
-              streak++;
-              checkDate.setDate(checkDate.getDate() - 1);
-            } else {
-              break;
-            }
-          }
-        }
-      }
-
-      const flameEl = document.getElementById('streakFlame');
-      const countEl = document.getElementById('streakCountText');
-      const subEl = document.getElementById('streakSubText');
-      const badgeEl = document.getElementById('streakBadge');
-
-      countEl.textContent = `${streak} Hari Streak`;
-      if (hasWrittenToday) {
-        flameEl.classList.add('active');
-        subEl.textContent = 'Catatan hari ini selesai';
-        badgeEl.textContent = 'Aktif';
-        badgeEl.classList.add('done');
-      } else {
-        flameEl.classList.remove('active');
-        subEl.textContent = streak > 0 ? 'Tulis hari ini untuk kekalkan!' : 'Tulis hari ini untuk mula';
-        badgeEl.textContent = 'Belum';
-        badgeEl.classList.remove('done');
-      }
-    }
-
+    /* ================= MOOD HEATMAP (WAKTU MALAYSIA) ================= */
     function renderHeatmap() {
       const grid = document.getElementById('heatmapGrid');
       const countLabel = document.getElementById('heatmapCount');
@@ -1552,14 +2271,14 @@
 
       const moodMap = {};
       [...entries].reverse().forEach(e => {
-        if (e.isoDate) moodMap[e.isoDate] = e.mood || 'sparkles';
+        if (e.isoDate) moodMap[e.isoDate.slice(0, 10)] = e.mood || 'sparkles';
       });
 
       let activeDays = 0;
       for (let i = 27; i >= 0; i--) {
         const d = new Date();
         d.setDate(d.getDate() - i);
-        const iso = d.toISOString().split('T')[0];
+        const iso = toLocalISO(d);
         const cell = document.createElement('div');
         cell.className = 'heatmap-cell';
 
@@ -1590,39 +2309,104 @@
       contentEl.focus();
     }
 
-    /* ================= SOUNDTRACK HARI INI ================= */
+    /* ================= SOUNDTRACK DALAM BROWSER & UPLOAD MP3 ================= */
     function toggleSongBox() {
       const box = document.getElementById('songInputBox');
       box.style.display = box.style.display === 'flex' ? 'none' : 'flex';
-      if (box.style.display === 'flex') {
-        document.getElementById('songUrlInput').focus();
-      }
+      if (box.style.display === 'flex') document.getElementById('songUrlInput').focus();
     }
 
-    function parseEmbedUrl(url) {
-      if (!url) return '';
-      if (url.includes('open.spotify.com/')) {
-        return url.replace('open.spotify.com/', 'open.spotify.com/embed/').split('?')[0];
+    function handleMp3Upload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const sizeMB = file.size / (1024 * 1024);
+      if (sizeMB > MAX_MP3_MB) {
+        alert(`Saiz fail MP3 terlalu besar (${sizeMB.toFixed(1)}MB). Sila pilih fail bawah ${MAX_MP3_MB}MB supaya boleh disimpan ke awan.`);
+        event.target.value = '';
+        return;
       }
-      const ytMatch = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([^&?]+)/);
-      if (ytMatch && ytMatch[1]) {
-        return `https://www.youtube.com/embed/${ytMatch[1]}`;
+
+      setStatus(`Memuatkan fail MP3 (${file.name})...`, true);
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        currentAudio = e.target.result;
+        renderMediaPreviews();
+        setStatus(`Fail "${file.name}" sedia disimpan`);
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    function parseMediaSource(rawUrl) {
+      if (!rawUrl) return null;
+      const url = rawUrl.trim();
+
+      // 1. Spotify (Track, Album, Playlist, Episode)
+      const spotifyMatch = url.match(/open\.spotify\.com\/(?:intl-[a-zA-Z-]+\/)?(track|album|playlist|episode)\/([a-zA-Z0-9]+)/);
+      if (spotifyMatch) {
+        const type = spotifyMatch[1];
+        const id = spotifyMatch[2];
+        return {
+          mode: 'iframe',
+          src: `https://open.spotify.com/embed/${type}/${id}?utm_source=generator`,
+          height: type === 'track' ? '152px' : '180px',
+          hint: 'Main terus di sini (Log masuk Spotify di browser ini untuk lagu penuh tanpa had 30s).'
+        };
       }
-      return '';
+
+      // 2. YouTube (Watch, Short, Share link, Embed)
+      const ytMatch = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/|v\/))([a-zA-Z0-9_-]{11})/);
+      if (ytMatch) {
+        return {
+          mode: 'iframe',
+          src: `https://www.youtube.com/embed/${ytMatch[1]}?rel=0`,
+          height: '185px',
+          hint: 'Lagu penuh YouTube dimainkan terus dalam halaman ini.'
+        };
+      }
+
+      // 3. Pautan Terus Audio (.mp3, .wav, .ogg, .m4a)
+      if (/\.(mp3|wav|ogg|m4a)(\?.*)?$/i.test(url)) {
+        return {
+          mode: 'audio',
+          src: url,
+          hint: 'Fail audio dimainkan terus dalam browser.'
+        };
+      }
+
+      return null;
     }
 
     function updateSongPreview(url) {
       currentSong = url.trim();
-      const embedUrl = parseEmbedUrl(currentSong);
+      const parsed = parseMediaSource(currentSong);
       const container = document.getElementById('songEmbedContainer');
       const iframe = document.getElementById('songIframe');
+      const audioEl = document.getElementById('songDirectAudio');
+      const hintEl = document.getElementById('songHintText');
 
-      if (embedUrl) {
-        iframe.src = embedUrl;
-        container.style.display = 'block';
-      } else {
+      if (!parsed) {
         iframe.src = '';
+        audioEl.src = '';
         container.style.display = 'none';
+        return;
+      }
+
+      container.style.display = 'block';
+      hintEl.textContent = parsed.hint;
+
+      if (parsed.mode === 'iframe') {
+        audioEl.style.display = 'none';
+        audioEl.src = '';
+        iframe.style.display = 'block';
+        iframe.style.height = parsed.height;
+        iframe.src = parsed.src;
+      } else {
+        iframe.style.display = 'none';
+        iframe.src = '';
+        audioEl.style.display = 'block';
+        audioEl.src = parsed.src;
       }
     }
 
@@ -1630,6 +2414,7 @@
       currentSong = '';
       document.getElementById('songUrlInput').value = '';
       document.getElementById('songIframe').src = '';
+      document.getElementById('songDirectAudio').src = '';
       document.getElementById('songEmbedContainer').style.display = 'none';
       document.getElementById('songInputBox').style.display = 'none';
     }
@@ -1678,7 +2463,8 @@
       reader.readAsDataURL(file);
     }
 
-    function removeImage(index) {
+    function removeImage(event, index) {
+      event.stopPropagation();
       currentImages.splice(index, 1);
       renderMediaPreviews();
     }
@@ -1695,9 +2481,7 @@
         audioChunks = [];
         recordSeconds = 0;
 
-        mediaRecorder.ondataavailable = (e) => {
-          if (e.data.size > 0) audioChunks.push(e.data);
-        };
+        mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) audioChunks.push(e.data); };
 
         mediaRecorder.onstop = () => {
           const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
@@ -1729,9 +2513,7 @@
     }
 
     function stopRecording() {
-      if (mediaRecorder && mediaRecorder.state === 'recording') {
-        mediaRecorder.stop();
-      }
+      if (mediaRecorder && mediaRecorder.state === 'recording') mediaRecorder.stop();
       clearInterval(recordTimer);
       document.getElementById('recordBtn').classList.remove('recording');
       document.getElementById('recordLabel').textContent = 'Rakam Semula (30s)';
@@ -1748,12 +2530,16 @@
       const grid = document.getElementById('imageGrid');
       grid.innerHTML = '';
 
+      const currentTitle = document.getElementById('entryTitle').value.trim() || 'Catatan Diari';
+      const currentDate = document.getElementById('displayDate').textContent;
+
       currentImages.forEach((src, index) => {
         const div = document.createElement('div');
         div.className = 'image-thumb';
+        div.onclick = () => openLightbox(src, `${currentTitle} • ${currentDate}`);
         div.innerHTML = `
           <img src="${src}" alt="Lampiran">
-          <button type="button" class="remove-media-btn" onclick="removeImage(${index})">
+          <button type="button" class="remove-media-btn" onclick="removeImage(event, ${index})" title="Buang gambar">
             <i data-lucide="x" style="width: 12px; height: 12px;"></i>
           </button>
         `;
@@ -1791,24 +2577,39 @@
       });
     }
 
+    function getSortedFilteredEntries() {
+      const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+      
+      const filtered = entries.filter(entry => {
+        const entryTags = Array.isArray(entry.tags) ? entry.tags : [];
+        const matchesTagChip = activeFilterTag === '' || entryTags.includes(activeFilterTag);
+        const matchesSearch = 
+          entry.title.toLowerCase().includes(searchTerm) || 
+          entry.content.toLowerCase().includes(searchTerm) ||
+          entryTags.some(t => ('#' + t).includes(searchTerm));
+        return matchesTagChip && matchesSearch;
+      });
+
+      return filtered.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+    }
+
     function renderEntries() {
       const listEl = document.getElementById('entriesList');
-      const searchTerm = document.getElementById('searchInput').value.toLowerCase();
       listEl.innerHTML = '';
 
-      const filtered = entries.filter(entry => 
-        entry.title.toLowerCase().includes(searchTerm) || 
-        entry.content.toLowerCase().includes(searchTerm)
-      );
+      const sorted = getSortedFilteredEntries();
 
-      filtered.forEach(entry => {
+      sorted.forEach(entry => {
         const card = document.createElement('div');
-        card.className = `entry-card ${entry.id === currentEntryId ? 'active' : ''}`;
+        card.className = `entry-card ${entry.pinned ? 'pinned' : ''} ${entry.id === currentEntryId ? 'active' : ''}`;
         card.onclick = () => loadEntry(entry.id);
 
         const hasImg = entry.images && entry.images.length > 0;
         const hasAudio = Boolean(entry.audio);
         const hasSong = Boolean(entry.song);
+        const tagsHtml = (entry.tags && entry.tags.length > 0)
+          ? `<div class="card-tags">${entry.tags.map(t => `<span class="card-tag-badge">#${t}</span>`).join('')}</div>`
+          : '';
 
         card.innerHTML = `
           <div class="entry-card-header">
@@ -1818,13 +2619,17 @@
               ${hasImg ? '<i data-lucide="image" style="width: 12px; height: 12px;"></i>' : ''}
               ${hasAudio ? '<i data-lucide="mic" style="width: 12px; height: 12px;"></i>' : ''}
               <i data-lucide="${entry.mood || 'sparkles'}" style="width: 12px; height: 12px;"></i>
-              <button class="card-delete-btn" onclick="deleteEntryById(event, '${entry.id}')" title="Padam catatan ini">
+              <button class="card-action-btn ${entry.pinned ? 'is-pinned' : ''}" onclick="toggleEntryPin(event, '${entry.id}')" title="${entry.pinned ? 'Nyahpin catatan' : 'Pin catatan di atas'}">
+                <i data-lucide="pin" style="width: 12px; height: 12px;"></i>
+              </button>
+              <button class="card-action-btn del" onclick="deleteEntryById(event, '${entry.id}')" title="Padam catatan ini">
                 <i data-lucide="trash-2" style="width: 12px; height: 12px;"></i>
               </button>
             </div>
           </div>
           <div class="entry-title">${entry.title || 'Tanpa Tajuk'}</div>
           <div class="entry-preview">${entry.content || 'Tiada kandungan teks...'}</div>
+          ${tagsHtml}
         `;
         listEl.appendChild(card);
       });
@@ -1841,6 +2646,9 @@
       document.getElementById('entryTitle').value = entry.title;
       document.getElementById('entryContent').value = entry.content;
       selectMood(entry.mood || 'sparkles');
+
+      currentTags = Array.isArray(entry.tags) ? [...entry.tags] : [];
+      renderEditorTags();
 
       currentImages = Array.isArray(entry.images) ? entry.images.slice(0, MAX_IMAGES) : [];
       currentAudio = entry.audio || '';
@@ -1863,6 +2671,9 @@
       document.getElementById('entryContent').value = '';
       selectMood('sparkles');
 
+      currentTags = [];
+      renderEditorTags();
+
       currentImages = [];
       currentAudio = '';
       clearSong();
@@ -1880,15 +2691,26 @@
       const content = document.getElementById('entryContent').value.trim();
       const saveBtn = document.getElementById('saveBtn');
 
+      const inlineMatches = content.match(/#([a-zA-Z0-9_-]+)/g);
+      if (inlineMatches) {
+        inlineMatches.forEach(m => {
+          const clean = normalizeTag(m);
+          if (clean && !currentTags.includes(clean)) currentTags.push(clean);
+        });
+        renderEditorTags();
+      }
+
       if (!title && !content && currentImages.length === 0 && !currentAudio && !currentSong) {
         setStatus('Sila tulis sesuatu atau tambah media dahulu');
         return;
       }
 
       saveBtn.disabled = true;
-      setStatus('Menyimpan catatan ke awan...', true);
+      setStatus('Menyimpan catatan & streak ke awan...', true);
 
       const existingEntry = currentEntryId ? entries.find(e => e.id === currentEntryId) : null;
+      const todayIso = getTodayISO();
+      const yesterdayIso = getYesterdayISO();
 
       const entryObj = {
         id: currentEntryId || Date.now().toString(),
@@ -1896,16 +2718,20 @@
         content: content,
         mood: selectedMood,
         date: existingEntry ? existingEntry.date : formatDate(new Date()),
-        isoDate: existingEntry && existingEntry.isoDate ? existingEntry.isoDate : getTodayISO(),
+        isoDate: existingEntry && existingEntry.isoDate ? existingEntry.isoDate : todayIso,
         images: currentImages.slice(0, MAX_IMAGES),
         audio: currentAudio,
-        song: currentSong
+        song: currentSong,
+        pinned: existingEntry ? Boolean(existingEntry.pinned) : false,
+        tags: [...currentTags]
       };
 
       try {
         const res = await callAppsScript({
           action: 'saveEntry',
           email: currentUser.email,
+          todayIso: todayIso,
+          yesterdayIso: yesterdayIso,
           entry: entryObj
         });
 
@@ -1914,6 +2740,12 @@
           entryObj.audio = res.audio;
           currentImages = [...res.images];
           currentAudio = res.audio;
+
+          if (res.streakInfo) {
+            currentUser.streak = res.streakInfo.streak;
+            currentUser.lastStreakDate = res.streakInfo.lastStreakDate;
+            localStorage.setItem('dear_diary_user', JSON.stringify(currentUser));
+          }
 
           if (currentEntryId) {
             const idx = entries.findIndex(e => e.id === currentEntryId);
@@ -1924,9 +2756,10 @@
             document.getElementById('deleteBtn').style.display = 'flex';
           }
           
-          updateStreakUI();
+          renderStreakFromUser();
           renderHeatmap();
           checkOnThisDay();
+          renderTagFilterBar();
           renderMediaPreviews();
           renderEntries();
           setStatus('Disimpan ke awan');
@@ -1961,13 +2794,14 @@
 
         if (res.status === 'success') {
           entries = entries.filter(e => e.id !== id);
-          updateStreakUI();
           renderHeatmap();
           checkOnThisDay();
+          renderTagFilterBar();
           
           if (currentEntryId === id) {
-            if (entries.length > 0) {
-              loadEntry(entries[0].id);
+            const sorted = getSortedFilteredEntries();
+            if (sorted.length > 0) {
+              loadEntry(sorted[0].id);
             } else {
               createNewEntry();
             }
